@@ -23,7 +23,7 @@ from typing import Callable
 
 from sqlalchemy.engine import Engine
 
-from ..config import BroxEmailConfig, load_brox_config
+from ..config import BroxEmailConfig, load_brox_config, load_env_file
 from ..db import create_all, make_engine
 from ..storage import BlobStore, LocalBlobStore, SupabaseBlobStore
 from .attachments import AttachmentGate, ClamdScanner, NoopScanner, Scanner
@@ -125,6 +125,7 @@ def main() -> None:
     ap.add_argument("--once", action="store_true", help="run a single tick and exit")
     ap.add_argument("--interval", type=int, default=60, help="seconds between ticks")
     args = ap.parse_args()
+    load_env_file(".env")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     svc = build_from_env()
     if args.once:

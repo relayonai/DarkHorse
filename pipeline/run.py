@@ -23,7 +23,7 @@ from pathlib import Path
 from .agents.runtime import ClaudeAgentRunner
 from .agents.stages import Stages
 from .brox.service import build_from_env
-from .config import load_pipeline_config
+from .config import load_env_file, load_pipeline_config
 from .memory import library_records
 from .orchestrator import Orchestrator
 from .visual import FalRenderer
@@ -130,6 +130,7 @@ def main() -> None:
     lib = sub.add_parser("library")
     lib.add_argument("--status")
     args = ap.parse_args()
+    load_env_file(ROOT / ".env")
     logging.basicConfig(level=logging.INFO if args.cmd in ("worker", "start", "advance", "retry") else logging.WARNING,
                         format="%(asctime)s %(levelname)s %(name)s %(message)s")
     if args.cmd == "demo":

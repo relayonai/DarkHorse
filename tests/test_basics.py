@@ -55,3 +55,17 @@ def test_durations_and_example_config():
 def test_migration_is_up_to_date():
     res = subprocess.run([sys.executable, str(ROOT / "scripts" / "generate_schema_sql.py"), "--check"])
     assert res.returncode == 0, "run scripts/generate_schema_sql.py to regenerate the migration"
+
+
+def test_env_file_loader(tmp_path, monkeypatch):
+    from pipeline.config import load_env_file
+    env = tmp_path / ".env"
+    env.write_text("# comment\nDH_TEST_A=one\nexport DH_TEST_B='two'\nDH_TEST_EMPTY=\nDH_TEST_SET=fromfile\n")
+    monkeypatch.setenv("DH_TEST_SET", "real")
+    monkeypatch.delenv("DH_TEST_A", raising=False)
+    monkeypatch.delenv("DH_TEST_B", raising=False)
+    assert sorted(load_env_file(env)) == ["DH_TEST_A", "DH_TEST_B"]
+    import os
+    assert (os.environ["DH_TEST_A"], os.environ["DH_TEST_B"], os.environ["DH_TEST_SET"]) == ("one", "two", "real")
+    monkeypatch.delenv("DH_TEST_A")
+    monkeypatch.delenv("DH_TEST_B")

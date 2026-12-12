@@ -225,3 +225,24 @@ def load_pipeline_config(path: str | Path = "config/pipeline.yaml", root: str | 
         fal_timeout_seconds=int(fal.get("timeout_seconds", 180)),
         max_rerenders=int(fal.get("max_rerenders", 2)),
     )
+
+
+def load_env_file(path: str | Path = ".env") -> list[str]:
+    """Load KEY=VALUE lines from a .env file into os.environ without overriding variables already set.
+    Returns the names that were loaded (never the values)."""
+    import os
+
+    p = Path(path)
+    if not p.exists():
+        return []
+    loaded = []
+    for line in p.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip().removeprefix("export ").strip(), value.strip().strip('"').strip("'")
+        if key and value and key not in os.environ:
+            os.environ[key] = value
+            loaded.append(key)
+    return loaded
