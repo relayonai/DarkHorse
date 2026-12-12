@@ -226,3 +226,14 @@ def test_stage_failure_then_retry_resumes(world):
     assert w["orch"].run(rid)["errors"]["failed_state"] == state.DESIGNING
     assert w["orch"].retry(rid) == state.AWAITING_BROX_RESPONSE
     assert [c.agent for c in w["runner"].calls].count("strategist") == 1     # earlier stages not re-run
+
+
+def test_web_agents_get_only_three_firecrawl_tools():
+    from pipeline.agents.stages import firecrawl_mcp
+
+    stages = Stages(load_pipeline_config(ROOT / "config" / "pipeline.yaml"), ScriptedRunner({}), None,
+                    FakeRenderer(), None, None, mcp_web=firecrawl_mcp())
+    servers, allowed = stages._web_tools()
+    assert list(servers) == ["firecrawl"]
+    assert allowed == ["mcp__firecrawl__firecrawl_search", "mcp__firecrawl__firecrawl_map",
+                       "mcp__firecrawl__firecrawl_scrape"]

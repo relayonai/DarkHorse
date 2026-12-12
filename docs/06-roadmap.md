@@ -25,6 +25,20 @@
   orchestrator with revision cycles, follow-ups, timeouts, fallbacks and crash resume, CLI.
 - **Still to do (needs keys):** first live runs with Claude, Firecrawl and Fal.ai. Check the Fal.ai model IDs, and confirm
   the structured-output schemas are accepted. Vision QC of rendered images by Agent 04 is not built yet (code QC only).
+- **Live-run prep (2026-12-12):** `scripts/live_run.py` runs one game with real Claude agents, Firecrawl and Fal.ai on
+  local SQLite and files, with the fake email gateway and a simulated, clearly labelled Brox AI reply (nothing is
+  emailed). `--preflight` checks the key, Firecrawl and the Agent SDK; `--offline` tests the script without keys.
+  First target: `2026-12-11_SAS@BOS` (NBA Cup Championship, Celtics 94, Spurs 84). Findings so far:
+  - Fal.ai model IDs `fal-ai/flux-pro/v1.1`, `fal-ai/flux/dev` and `fal-ai/flux/schnell` all render. `flux-pro/v1.1`
+    rounds sizes to multiples of 32 (1088×1344 for 1088×1360); `fit_exact` crops to the exact size.
+  - Flux drew pseudo-lettering on arena signage despite "No text" in the prompt. Vision QC (or an OCR check) on
+    backgrounds is needed before text-free can be relied on.
+  - Firecrawl served a cached **pre-game** snapshot of a finished game, and its JSON extraction returned an invented box
+    score. Agents 01/02 now pass `maxAge: 0` and check the markdown before trusting extracted numbers.
+  - The Firecrawl MCP server exposes ~40 tools (some paid or with side effects). Agents 01/02 are now limited to
+    search, map and scrape.
+  - Inside a Claude Code session, the Agent SDK's CLI inherited the host session's credentials and ignored
+    `ANTHROPIC_API_KEY`. `ClaudeAgentRunner` now hides `CLAUDECODE`/`CLAUDE_CODE_*`/`CLAUDE_SESSION_*` from the CLI.
 - Start runs by hand for a finished game (`python -m pipeline.run start --game-id ...`).
 - Defaults: 3 angles × 2 concepts, threshold 7.0, no revision loop yet (best variant ships).
 - Run 10 past games. Review every output by hand (accuracy, voice, visuals, Brox AI reports and their extraction).

@@ -106,6 +106,21 @@ settings below. Run the worker alongside it: it delivers the email, watches for 
 python -m pipeline.run worker --interval 60
 ```
 
+### First live test (real agents, Firecrawl, Fal.ai; fake email, simulated Brox AI reply)
+
+Nothing is emailed: the request goes to an in-memory mailbox and the script writes a reply labelled SIMULATED.
+
+```bash
+env -u ANTHROPIC_BASE_URL python scripts/live_run.py --preflight
+```
+
+```bash
+env -u ANTHROPIC_BASE_URL python scripts/live_run.py --game-id 2026-12-11_SAS@BOS --hint final_buzzer --url https://www.foxsports.com/nba/in-season-tournament-championship-san-antonio-spurs-vs-boston-celtics-dec-11-2026-game-boxscore-107766 --out var/live
+```
+
+Results land in `var/live/summary.md` (the three variations, the winner, every agent call, render attempt, retry and
+failure), `var/live/variations/` and `var/live/winner_*.png`.
+
 ### Run only the email worker (delivery, inbox monitor, timeouts)
 
 ```bash

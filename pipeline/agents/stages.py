@@ -23,6 +23,11 @@ def iso(dt: datetime) -> str:
     return dt.isoformat().replace("+00:00", "Z")
 
 
+# The Firecrawl MCP server exposes ~40 tools, several of them paid or with side effects (agent, crawl, monitors,
+# jobs, enrichment). Agents 01/02 only need these three.
+FIRECRAWL_TOOLS = ("firecrawl_search", "firecrawl_map", "firecrawl_scrape")
+
+
 def firecrawl_mcp() -> dict[str, Any]:
     """External Firecrawl MCP server (stdio). Needs FIRECRAWL_API_KEY and Node.js on the host."""
     return {"firecrawl": {"type": "stdio", "command": "npx", "args": ["-y", "firecrawl-mcp"],
@@ -46,7 +51,13 @@ class Stages:
         return run_validated(self.runner, call, validate, self.cfg.agents.output_retries).data
 
     def _web_tools(self) -> tuple[dict, list[str]]:
-        return (self.mcp_web, [f"mcp__{name}" for name in self.mcp_web])
+        allowed: list[str] = []
+        for name in self.mcp_web:
+            if name == "firecrawl":
+                allowed += [f"mcp__firecrawl__{tool}" for tool in FIRECRAWL_TOOLS]
+            else:
+                allowed.append(f"mcp__{name}")
+        return (self.mcp_web, allowed)
 
     # --- 01 Scout -----------------------------------------------------------------------------
     def scout(self, run: dict) -> dict:

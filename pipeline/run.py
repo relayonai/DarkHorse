@@ -59,19 +59,10 @@ def build_live() -> tuple[Orchestrator, object]:
     return holder["o"], brox
 
 
-def demo(out: Path) -> int:
-    """Run the worked example end to end with scripted agents, a fake renderer and a fake mailbox."""
-    import tempfile
-
+def demo_runner():
+    """Scripted agents that replay the worked example (examples/*.json)."""
     from .agents.runtime import ScriptedRunner
-    from .brox.fake_gateway import FakeGateway
-    from .brox.gateway import Attachment
-    from .brox.service import build_service
-    from .config import BroxEmailConfig
     from .contracts import ENVELOPE_FIELDS
-    from .db import create_all, make_engine
-    from .storage import LocalBlobStore
-    from .visual import FakeRenderer
 
     ex = lambda n: json.loads((ROOT / "examples" / f"{n}.json").read_text())  # noqa: E731
     content = lambda n: {k: v for k, v in ex(n).items() if k not in ENVELOPE_FIELDS}  # noqa: E731
@@ -82,7 +73,7 @@ def demo(out: Path) -> int:
                           "typography": {"text_color": "#FFFFFF", "accent_color": "#F58426", "placement": "bottom"}}
                          for c, s in (("C1", 481516), ("C2", 234200))]}
     rep, judg = ex("05_brox_report"), ex("05_judgment")
-    runner = ScriptedRunner({
+    return ScriptedRunner({
         "scout": lambda c: content("01_game_data"),
         "strategist": lambda c: {"storyline_type": "rivalry_road_win", "copy_brief": content("02_copy_brief"),
                                  "visual_brief": content("02_visual_brief")},
@@ -100,6 +91,21 @@ def demo(out: Path) -> int:
                              "extraction": rep["extraction"], "learnings": judg["learnings"],
                              "loss_diagnosis": [{"variant_id": "V1-A1-C1", "diagnosis": "no hook for Celtics fans"}]}],
     })
+
+
+def demo(out: Path) -> int:
+    """Run the worked example end to end with scripted agents, a fake renderer and a fake mailbox."""
+    import tempfile
+
+    from .brox.fake_gateway import FakeGateway
+    from .brox.gateway import Attachment
+    from .brox.service import build_service
+    from .config import BroxEmailConfig
+    from .db import create_all, make_engine
+    from .storage import LocalBlobStore
+    from .visual import FakeRenderer
+
+    runner = demo_runner()
     work = Path(tempfile.mkdtemp(prefix="dh-demo-"))
     engine = make_engine(f"sqlite:///{work / 'demo.db'}")
     create_all(engine)

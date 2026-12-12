@@ -39,13 +39,16 @@ clean, verified, structured game data.
 Full specs: `docs/02-skills.md#agent-01`.
 
 ## 5. Tool access
-**Firecrawl MCP server** (key in `FIRECRAWL_API_KEY`). Its tools are available to you as `mcp__firecrawl__*`.
-Check which tools the server lists, then:
-- **map / search:** discover game URLs (`discover_game_pages`)
-- **scrape** with a **JSON format and the box-score schema:** structured extraction from a single game page. Always ask
-  for JSON, never parse raw markdown when JSON is possible.
-- **extract:** when one page holds several games (scoreboard pages)
-- Wait for JavaScript rendering on live pages (use the scraper's wait or actions option) so you don't capture a
+**Firecrawl MCP server** (key in `FIRECRAWL_API_KEY`). You may use exactly three of its tools:
+`mcp__firecrawl__firecrawl_search`, `mcp__firecrawl__firecrawl_map` and `mcp__firecrawl__firecrawl_scrape`.
+- **search / map:** discover game URLs (`discover_game_pages`)
+- **scrape** with **both a JSON format (with the box-score schema) and markdown** in the same call: structured
+  extraction from a single game page (or several games on a scoreboard page), with the page text alongside to check it.
+- **Always pass `maxAge: 0`** on game pages. Firecrawl's cache can return an older snapshot of the page (for example
+  the pre-game preview of a game that has since finished), and JSON extraction will still return a complete-looking box
+  score that it made up. Before you trust extracted numbers, confirm in the markdown that the page shows the game state
+  you report (e.g. `FINAL`) and that the final score and line score in the JSON appear in the page text.
+- Wait for JavaScript rendering on live pages (use the scraper's `waitFor` or actions option) so you don't capture a
   half-loaded table.
 
 **Errors:** on a rate limit or timeout, retry with backoff (at most 3 tries per page). On a block or empty table, switch to

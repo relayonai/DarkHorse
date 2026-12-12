@@ -7,7 +7,9 @@ tools disabled, only the call's MCP tools allowed, effort per agent, output cons
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
+import os
 import re
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -71,6 +73,24 @@ def parse_json(text: str) -> dict[str, Any]:
     raise AgentError("agent returned no parseable JSON")
 
 
+# Variables a host Claude Code session sets for itself. The SDK passes the parent environment to its CLI, and some of
+# these make the CLI authenticate with the host session's credentials instead of ANTHROPIC_API_KEY (seen in a cloud
+# session: a placeholder key still worked). The pipeline's agents must always run on the pipeline's own key.
+HOST_SESSION_PREFIXES = ("CLAUDECODE", "CLAUDE_CODE_", "CLAUDE_SESSION_")
+KEEP_ENV = {"CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_MAX_OUTPUT_TOKENS"}
+
+
+@contextlib.contextmanager
+def without_host_session_env():
+    """Temporarily remove host Claude Code session variables from os.environ (restored afterwards)."""
+    removed = {k: os.environ.pop(k) for k in list(os.environ)
+               if k.startswith(HOST_SESSION_PREFIXES) and k not in KEEP_ENV}
+    try:
+        yield sorted(removed)
+    finally:
+        os.environ.update(removed)
+
+
 class ClaudeAgentRunner:
     def __init__(self, settings: AgentSettings, runtime_dir: str | Path = "var/runtime",
                  agents_dir: Path = AGENTS_DIR):
@@ -116,7 +136,8 @@ class ClaudeAgentRunner:
         return AgentResult(data, result.total_cost_usd, result.num_turns, result.session_id)
 
     def run(self, call: AgentCall) -> AgentResult:
-        return asyncio.run(self._arun(call))
+        with without_host_session_env():
+            return asyncio.run(self._arun(call))
 
 
 class ScriptedRunner:

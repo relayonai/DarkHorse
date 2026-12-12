@@ -69,3 +69,19 @@ def test_env_file_loader(tmp_path, monkeypatch):
     assert (os.environ["DH_TEST_A"], os.environ["DH_TEST_B"], os.environ["DH_TEST_SET"]) == ("one", "two", "real")
     monkeypatch.delenv("DH_TEST_A")
     monkeypatch.delenv("DH_TEST_B")
+
+
+def test_host_session_env_is_hidden_from_agent_cli(monkeypatch):
+    import os
+
+    from pipeline.agents.runtime import without_host_session_env
+
+    monkeypatch.setenv("CLAUDECODE", "1")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "s")
+    monkeypatch.setenv("CLAUDE_CODE_USE_BEDROCK", "1")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    with without_host_session_env() as removed:
+        assert "CLAUDECODE" not in os.environ and "CLAUDE_CODE_SESSION_ID" not in os.environ
+        assert os.environ["CLAUDE_CODE_USE_BEDROCK"] == "1" and os.environ["ANTHROPIC_API_KEY"] == "k"
+        assert {"CLAUDECODE", "CLAUDE_CODE_SESSION_ID"} <= set(removed)
+    assert os.environ["CLAUDECODE"] == "1" and os.environ["CLAUDE_CODE_SESSION_ID"] == "s"

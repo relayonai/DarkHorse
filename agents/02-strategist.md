@@ -43,7 +43,7 @@ misread them.
 Full specs: `docs/02-skills.md#agent-02`.
 
 ## 5. Tool access
-- **Firecrawl MCP server** (`mcp__firecrawl__*`): search and scrape for historical context (career highs, records,
+- **Firecrawl MCP server** (`mcp__firecrawl__firecrawl_search`, `_map` and `_scrape` only; pass `maxAge: 0` when scraping): search and scrape for historical context (career highs, records,
   "first since…"). Every context fact you add must carry the `source_urls` you got it from. If you can't source it,
   leave it out.
 - Agent 01's game data, the learnings memory (patterns with confidence ≥ 0.6) and any `revision_notes` from Agent 05 are
