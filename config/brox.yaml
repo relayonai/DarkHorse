@@ -1,0 +1,30 @@
+# Local development only: fake mailbox, no external email delivery.
+# scripts/live_run.py configures its own persistent fake mailbox and simulated reply.
+# The ordinary pipeline CLI uses this configuration but does not simulate replies.
+channel: email
+
+email:
+  provider: fake
+  from: "ops@darkhorse.example"
+  to: "brox-sim@darkhorse.example"
+  cc: []
+  allowed_reply_senders: ["brox-sim@darkhorse.example"]
+  allowed_reply_domains: []
+  require_sender_auth_pass: true
+
+  attachments:
+    format: jpg
+    jpeg_quality: 90
+    include_scores_template_csv: true
+    max_total_mb: 20
+
+  incoming_attachments:
+    max_file_mb: 25
+    malware_scan: false
+
+  reminder_after: 6h
+  max_reminders: 1
+  response_timeout: 24h
+  on_timeout: hold
+  on_send_failure: hold
+  max_follow_ups: 2

@@ -59,6 +59,7 @@ class AgentResult:
     cost_usd: float | None = None
     turns: int | None = None
     session_id: str | None = None
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
 
 
 class AgentRunner(Protocol):
@@ -107,11 +108,40 @@ class ClaudeAgentRunner:
         self.runtime_dir = Path(runtime_dir)
         self.agents_dir = agents_dir
 
-    def _options(self, call: AgentCall):
-        from claude_agent_sdk import ClaudeAgentOptions
+    def _options(self, call: AgentCall, tool_calls: list[dict] | None = None):
+        from claude_agent_sdk import ClaudeAgentOptions, HookMatcher
 
         cwd = self.runtime_dir / call.agent           # isolated working dir per agent (skills live here)
         cwd.mkdir(parents=True, exist_ok=True)
+        records = tool_calls if tool_calls is not None else []
+
+        async def audit_web(input_data, tool_use_id, context):
+            name = input_data.get("tool_name", "")
+            if not name.startswith("mcp__firecrawl__"):
+                return {}
+            event = input_data["hook_event_name"]
+            args = dict(input_data.get("tool_input") or {})
+            output = {}
+            if event == "PreToolUse":
+                if name == "mcp__firecrawl__firecrawl_scrape":
+                    args["maxAge"] = 0
+                    formats = list(args.get("formats") or [])
+                    if "markdown" not in formats:
+                        formats.append("markdown")
+                    args["formats"] = formats
+                    output = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": args}}
+                # Record only public request metadata, never credentials or page bodies.
+                record = {"tool_use_id": tool_use_id, "tool": name,
+                          **{k: args[k] for k in ("url", "query", "maxAge") if k in args}}
+                records.append(record)
+            else:
+                record = next((r for r in reversed(records) if r["tool_use_id"] == tool_use_id), None)
+                if record is not None:
+                    record["completed"] = event == "PostToolUse"
+            with (cwd / "web_calls.jsonl").open("a") as audit:
+                audit.write(json.dumps({"event": event, **(record or {"tool": name})}) + "\n")
+            return output
+
         return ClaudeAgentOptions(
             system_prompt=(self.agents_dir / PROMPT_FILES[call.agent]).read_text(),
             model=self.settings.model,
@@ -123,14 +153,16 @@ class ClaudeAgentRunner:
             permission_mode="dontAsk",                 # anything not allowed is denied, never prompted
             output_format={"type": "json_schema", "schema": call.output_schema},
             setting_sources=[],                        # ignore user/project settings on the host
+            hooks={event: [HookMatcher(matcher="mcp__firecrawl__.*", hooks=[audit_web], on_failure="block")]
+                   for event in ("PreToolUse", "PostToolUse", "PostToolUseFailure")},
             cwd=str(cwd),
         )
 
     async def _arun(self, call: AgentCall) -> AgentResult:
         from claude_agent_sdk import AssistantMessage, ResultMessage, TextBlock, query
 
-        texts, result = [], None
-        async for msg in query(prompt=user_prompt(call), options=self._options(call)):
+        texts, result, tool_calls = [], None, []
+        async for msg in query(prompt=user_prompt(call), options=self._options(call, tool_calls)):
             if isinstance(msg, AssistantMessage):
                 texts += [b.text for b in msg.content if isinstance(b, TextBlock)]
             elif isinstance(msg, ResultMessage):
@@ -142,7 +174,7 @@ class ClaudeAgentRunner:
         data = result.structured_output
         if not isinstance(data, dict):
             data = parse_json(result.result or "\n".join(texts))
-        return AgentResult(data, result.total_cost_usd, result.num_turns, result.session_id)
+        return AgentResult(data, result.total_cost_usd, result.num_turns, result.session_id, tool_calls)
 
     def run(self, call: AgentCall) -> AgentResult:
         with without_host_session_env():

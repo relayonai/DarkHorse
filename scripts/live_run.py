@@ -72,7 +72,8 @@ class RecordingRunner:
         start = time.time()
         try:
             res = self.inner.run(call)
-            rec.update(ok=True, cost_usd=res.cost_usd, turns=res.turns, call_id=res.session_id)
+            rec.update(ok=True, cost_usd=res.cost_usd, turns=res.turns, call_id=res.session_id,
+                       tool_calls=res.tool_calls)
         except PendingAgentCall:
             raise                       # not a result yet: recorded when the answer comes back
         except Exception as exc:  # noqa: BLE001 - recorded, then re-raised for the orchestrator

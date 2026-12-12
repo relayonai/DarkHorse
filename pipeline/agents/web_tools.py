@@ -45,7 +45,7 @@ class FirecrawlWebTools:
                 for r in (res.get("data") or {}).get("web", [])]
 
     def scrape(self, url: str) -> str:
-        res = self._post("/scrape", {"url": url, "formats": ["markdown"], "onlyMainContent": True})
+        res = self._post("/scrape", {"url": url, "formats": ["markdown"], "onlyMainContent": True, "maxAge": 0})
         if not res.get("success"):
             return f"ERROR: {res.get('error', 'scrape failed')}"
         return ((res.get("data") or {}).get("markdown") or "")[:MAX_PAGE_CHARS]

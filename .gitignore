@@ -8,3 +8,4 @@ brox_state.json
 var/
 secrets/
 .claude/hub.local.json
+.DS_Store
