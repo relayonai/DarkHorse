@@ -231,7 +231,8 @@
             "enum": [
               "brox_overall_score",
               "brox_metrics",
-              "ranking_borda"
+              "ranking_borda",
+              "pre_score_fallback"
             ],
             "description": "How weighted_score was derived from the Brox report"
           }

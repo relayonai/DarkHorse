@@ -13,6 +13,15 @@ from .db import brox_email_events, runs, utcnow
 
 log = logging.getLogger("darkhorse")
 
+# Pipeline states (docs/01-architecture.md §6)
+TRIGGERED = "TRIGGERED"
+COLLECTING = "COLLECTING"
+BRIEFING = "BRIEFING"
+WRITING = "WRITING"
+DESIGNING = "DESIGNING"
+SAVED = "SAVED"
+FAILED = "FAILED"
+
 # Agent 05 operational states (docs/03-tool-guides.md §4.3)
 CONSOLIDATING = "CONSOLIDATING"
 EMAIL_QUEUED = "EMAIL_QUEUED"

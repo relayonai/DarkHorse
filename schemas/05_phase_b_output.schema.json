@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darkhorse.agency/schemas/05_phase_b_output.schema.json",
+  "title": "Agent 05 Phase B output: validation + extracted findings + diagnosis + learnings. Code decides",
+  "type": "object",
+  "required": [
+    "validation",
+    "findings",
+    "extraction",
+    "loss_diagnosis",
+    "learnings"
+  ],
+  "properties": {
+    "validation": {
+      "type": "object",
+      "description": "Same shape as 05_brox_report.validation"
+    },
+    "findings": {
+      "type": "object",
+      "description": "Same shape as 05_brox_report.findings"
+    },
+    "extraction": {
+      "type": "object",
+      "description": "Same shape as 05_brox_report.extraction"
+    },
+    "loss_diagnosis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "variant_id",
+          "diagnosis"
+        ],
+        "properties": {
+          "variant_id": {
+            "type": "string"
+          },
+          "diagnosis": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "learnings": {
+      "type": "array",
+      "description": "Same item shape as 05_judgment.learnings"
+    },
+    "revision_notes": {
+      "type": "array",
+      "description": "Targeted notes used only if no variation reaches the threshold",
+      "items": {
+        "type": "object",
+        "required": [
+          "target",
+          "note"
+        ],
+        "properties": {
+          "target": {
+            "enum": [
+              "agent_02_strategist",
+              "agent_03_voice",
+              "agent_04_designer"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

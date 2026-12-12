@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darkhorse.agency/schemas/02_briefs_output.schema.json",
+  "title": "Agent 02 output: copy brief + visual brief (content only; code adds envelopes)",
+  "type": "object",
+  "required": ["storyline_type", "copy_brief", "visual_brief"],
+  "properties": {
+    "storyline_type": { "type": "string", "description": "Short category used for learnings, e.g. rivalry_road_win, career_high, buzzer_beater" },
+    "copy_brief": { "type": "object", "description": "Content of 02_copy_brief (without envelope fields)" },
+    "visual_brief": { "type": "object", "description": "Content of 02_visual_brief (without envelope fields)" }
+  }
+}

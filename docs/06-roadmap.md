@@ -16,10 +16,16 @@
 - **Exit:** a test request email goes out once (duplicate send blocked), a sample reply is matched by thread and by reference ID,
   and the report is validated, stored and turned into a judgment.
 
-## Phase 1: MVP, one game end to end, started by hand (weeks 2–3)
+## Phase 1: MVP, one game end to end, started by hand (weeks 2–3), code done, live run pending
 - Build the orchestrator (state machine, payload persistence, schema validation) and all 5 agents with their system
   prompts and tools.
-- Start runs by hand for a finished game (`python -m pipeline.run --game-id ...`).
+- **Built and tested** (74 tests on SQLite and Postgres, offline demo in CI): Claude Agent SDK runtime (structured output,
+  per-agent effort and tools, validation re-prompts), the five stages, Fal.ai renderer with model fallback, text compositing
+  with safe zones and contrast scrims, code QC, Agent 05 consolidation/decision logic, learnings memory, content library,
+  orchestrator with revision cycles, follow-ups, timeouts, fallbacks and crash resume, CLI.
+- **Still to do (needs keys):** first live runs with Claude, Firecrawl and Fal.ai. Check the Fal.ai model IDs, and confirm
+  the structured-output schemas are accepted. Vision QC of rendered images by Agent 04 is not built yet (code QC only).
+- Start runs by hand for a finished game (`python -m pipeline.run start --game-id ...`).
 - Defaults: 3 angles × 2 concepts, threshold 7.0, no revision loop yet (best variant ships).
 - Run 10 past games. Review every output by hand (accuracy, voice, visuals, Brox AI reports and their extraction).
 - **Exit:** 10/10 runs finish, zero stat errors, the team agrees with the Judge's pick at least 7/10 times.

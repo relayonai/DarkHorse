@@ -148,3 +148,80 @@ def _email_from_dict(d: dict[str, Any]) -> BroxEmailConfig:
 def load_brox_config(path: str | Path) -> BroxConfig:
     raw = yaml.safe_load(Path(path).read_text())
     return BroxConfig(channel=raw.get("channel", "email"), email=_email_from_dict(raw["email"]))
+
+
+# --- pipeline settings (config/pipeline.yaml) ------------------------------------------------
+
+@dataclass(frozen=True)
+class AgentSettings:
+    model: str = "claude-opus-5-5"
+    max_turns: int = 30
+    output_retries: int = 1
+    effort: dict[str, str] = field(default_factory=lambda: {
+        "scout": "low", "strategist": "high", "voice": "high", "designer": "medium", "judge": "medium"})
+
+
+@dataclass(frozen=True)
+class FalRoute:
+    model: str
+    fallback: str | None = None
+    supports_negative_prompt: bool = False
+
+
+@dataclass(frozen=True)
+class PipelineConfig:
+    n_angles: int = 3
+    n_concepts: int = 2
+    threshold: float = 7.0
+    max_revisions: int = 2
+    agents: AgentSettings = field(default_factory=AgentSettings)
+    formats: dict[str, tuple[int, int]] = field(default_factory=lambda: {
+        "1x1": (1080, 1080), "4x5": (1080, 1350), "9x16": (1080, 1920)})
+    safe_zones: dict[str, dict[str, int]] = field(default_factory=lambda: {
+        "1x1": {"top": 60, "bottom": 60, "side": 60}, "4x5": {"top": 70, "bottom": 70, "side": 60},
+        "9x16": {"top": 250, "bottom": 250, "side": 70}})
+    headline_font: str = "assets/fonts/Anton-Regular.ttf"
+    stat_font: str = "assets/fonts/Oswald.ttf"
+    stat_weight: str = "SemiBold"
+    min_contrast: float = 4.5
+    fal_routes: dict[str, FalRoute] = field(default_factory=lambda: {
+        "cinematic_scene": FalRoute("fal-ai/flux-pro/v1.1", "fal-ai/flux/dev")})
+    fal_generation_sizes: dict[str, tuple[int, int]] = field(default_factory=lambda: {
+        "1x1": (1088, 1088), "4x5": (1088, 1360), "9x16": (1088, 1936)})
+    fal_timeout_seconds: int = 180
+    max_rerenders: int = 2
+
+
+def load_pipeline_config(path: str | Path = "config/pipeline.yaml", root: str | Path | None = None) -> PipelineConfig:
+    root = Path(root) if root else Path(path).resolve().parent.parent
+    raw = yaml.safe_load(Path(path).read_text())
+    ag = raw.get("agents", {}) or {}
+    ty = raw.get("typography", {}) or {}
+    fal = raw.get("fal", {}) or {}
+    routes, sizes = {}, None
+    models_file = fal.get("models_file")
+    if models_file:
+        fm = yaml.safe_load((root / models_file).read_text())
+        routes = {k: FalRoute(v["model"], v.get("fallback"), bool(v.get("supports_negative_prompt", False)))
+                  for k, v in (fm.get("routes") or {}).items()}
+        sizes = {k: tuple(v) for k, v in (fm.get("generation_sizes") or {}).items()}
+    defaults = PipelineConfig()
+    return PipelineConfig(
+        n_angles=int(raw.get("variants", {}).get("n_angles", 3)),
+        n_concepts=int(raw.get("variants", {}).get("n_concepts", 2)),
+        threshold=float(raw.get("judging", {}).get("threshold", 7.0)),
+        max_revisions=int(raw.get("judging", {}).get("max_revisions", 2)),
+        agents=AgentSettings(model=ag.get("model", "claude-opus-5-5"), max_turns=int(ag.get("max_turns", 30)),
+                             output_retries=int(ag.get("output_retries", 1)),
+                             effort=dict(ag.get("effort") or AgentSettings().effort)),
+        formats={k: tuple(v) for k, v in (raw.get("formats") or {}).items()} or defaults.formats,
+        safe_zones=raw.get("safe_zones") or defaults.safe_zones,
+        headline_font=str(root / ty.get("headline_font", defaults.headline_font)),
+        stat_font=str(root / ty.get("stat_font", defaults.stat_font)),
+        stat_weight=ty.get("stat_weight", "SemiBold"),
+        min_contrast=float(ty.get("min_contrast", 4.5)),
+        fal_routes=routes or defaults.fal_routes,
+        fal_generation_sizes=sizes or defaults.fal_generation_sizes,
+        fal_timeout_seconds=int(fal.get("timeout_seconds", 180)),
+        max_rerenders=int(fal.get("max_rerenders", 2)),
+    )

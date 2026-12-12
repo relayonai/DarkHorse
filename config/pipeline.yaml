@@ -1,0 +1,41 @@
+# Pipeline settings (see docs/01-architecture.md). Secrets come from the environment, never this file.
+
+variants:
+  n_angles: 3            # copy angles from Agent 02/03
+  n_concepts: 2          # visual concepts from Agent 02/04 (drives Fal.ai renders: n_concepts x 3 formats)
+
+judging:
+  threshold: 7.0         # minimum Brox AI score for a winner
+  max_revisions: 2       # revision cycles before the best-so-far ships
+
+agents:                  # one Claude Agent SDK query per agent
+  model: claude-opus-5-5
+  max_turns: 30
+  output_retries: 1      # re-prompts with the validation errors before a stage fails
+  effort:
+    scout: low
+    strategist: high
+    voice: high
+    designer: medium
+    judge: medium
+
+formats:
+  "1x1": [1080, 1080]
+  "4x5": [1080, 1350]
+  "9x16": [1080, 1920]
+
+safe_zones:              # pixels kept free of text (Instagram UI)
+  "1x1": {top: 60, bottom: 60, side: 60}
+  "4x5": {top: 70, bottom: 70, side: 60}
+  "9x16": {top: 250, bottom: 250, side: 70}
+
+typography:
+  headline_font: assets/fonts/Anton-Regular.ttf
+  stat_font: assets/fonts/Oswald.ttf
+  stat_weight: SemiBold
+  min_contrast: 4.5
+
+fal:
+  models_file: config/fal_models.yaml
+  timeout_seconds: 180
+  max_rerenders: 2

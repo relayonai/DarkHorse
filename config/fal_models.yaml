@@ -1,0 +1,23 @@
+# Fal.ai model per concept route. VERIFY each id and its parameters in the Fal.ai model gallery
+# before going live (sizes, negative_prompt support). The renderer asks for the model's closest size at
+# the target aspect ratio and crops/resizes to the exact Instagram dimensions afterwards.
+
+routes:
+  cinematic_scene:
+    model: fal-ai/flux-pro/v1.1
+    fallback: fal-ai/flux/dev
+    supports_negative_prompt: false
+  illustration:
+    model: fal-ai/flux/dev
+    fallback: fal-ai/flux/schnell
+    supports_negative_prompt: false
+  graphic_texture:
+    model: fal-ai/flux/dev
+    fallback: fal-ai/flux/schnell
+    supports_negative_prompt: false
+
+# Generation sizes: multiples of 16 at each format's aspect ratio, >= 1080 on the short side.
+generation_sizes:
+  "1x1": [1088, 1088]
+  "4x5": [1088, 1360]
+  "9x16": [1088, 1936]

@@ -23,6 +23,7 @@ dependencies = [
 [project.optional-dependencies]
 gmail = ["google-api-python-client>=2.100", "google-auth>=2.20", "google-auth-oauthlib>=1.2"]
 postgres = ["psycopg[binary]>=3.1"]
+live = ["claude-agent-sdk>=0.2", "fal-client>=1.0"]
 dev = ["pytest>=8"]
 
 [tool.setuptools.packages.find]

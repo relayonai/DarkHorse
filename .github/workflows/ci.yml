@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install
-        run: pip install -e ".[dev,gmail,postgres]"
+        run: pip install -e ".[dev,gmail,postgres,live]"
       - name: Schemas and examples
         run: python scripts/validate_examples.py
       - name: Migration is up to date
@@ -35,3 +35,5 @@ jobs:
         run: pytest
       - name: Smoke test (offline)
         run: python scripts/brox_smoke_test.py
+      - name: Pipeline demo (offline, end to end)
+        run: python -m pipeline.run demo --out var/demo

@@ -99,29 +99,25 @@ darkhorse/
 
 ## 5. Agent runtime configuration
 
-Each agent is one Claude Agent SDK `query()` call that the orchestrator makes. Options per agent:
+Each agent is one Claude Agent SDK `query()` per call (`pipeline/agents/runtime.py`). The pattern is the same everywhere:
+**the agent judges, code acts.** An agent receives its context as JSON and returns schema-constrained JSON (`output_format`
+= JSON Schema). Code adds the envelope, validates the full contract plus integrity rules, re-prompts with the exact problems
+if needed (`output_retries`), and then performs every side effect (rendering, email, storage).
 
-| Agent | `system_prompt` | effort | MCP servers / tools | Skills dir (`cwd`) |
-|---|---|---|---|---|
-| 01 Scout | `agents/01-scout.md` | low | Firecrawl MCP · `validate_payload` | `runtime/scout` |
-| 02 Strategist | `agents/02-strategist.md` | high | `read_run_payload`, `stats_history_lookup`, `learnings_query`, `validate_payload` | `runtime/strategist` |
-| 03 Voice | `agents/03-voice.md` | high | `read_run_payload`, `learnings_query`, `validate_payload` | `runtime/voice` |
-| 04 Designer | `agents/04-designer.md` | medium | `read_run_payload`, `fal_render`, `compose_overlay`, `image_inspect`, `validate_payload` | `runtime/designer` |
-| 05 Judge | `agents/05-judge.md` | medium | Phase A: `read_run_payload`, `brox_request_status`, `brox_send_request` · Phase B: `brox_get_response`, `brox_send_follow_up`, `brox_store_report`, `learnings_write` · `validate_payload` | `runtime/judge` |
+| Agent | `system_prompt` | effort | Tools | Returns | Code then… |
+|---|---|---|---|---|---|
+| 01 Scout | `agents/01-scout.md` | low | Firecrawl MCP | game data | checks schema + point/line-score identities |
+| 02 Strategist | `agents/02-strategist.md` | high | Firecrawl MCP (history) | copy + visual briefs | checks counts, verified must-include facts |
+| 03 Voice | `agents/03-voice.md` | high | none | copy variants | runs `fact_lock`, word and hashtag limits |
+| 04 Designer | `agents/04-designer.md` | medium | none | render plan | renders on Fal.ai, composites text, QC (`pipeline/visual.py`) |
+| 05 Judge · A | `agents/05-judge.md` | medium | none | pre-scores + wording + context | consolidates 3 variations, sends the email (`pipeline/agent05.py`) |
+| 05 Judge · B | `agents/05-judge.md` | medium | none | validation + findings + diagnosis + learnings | follow-up or store report, decide, save winner |
 
 Implementation notes:
-- **Allowlist tools per agent** (`allowed_tools`), and turn off the built-in file-write and Bash tools for
-  agents that don't need them. An agent should only be able to call what's in its row.
-- **Skills isolation:** give each agent its own `cwd` with its own `.claude/skills/`, and load project settings
-  so the SDK discovers them. This stops the Designer from seeing the Judge's skills.
-- **Custom tools** are Python functions registered as an in-process SDK MCP server, so Fal.ai, Pillow,
-  Supabase and email-gateway calls run as normal Python with your credentials. The model never sees API keys.
-- **Structured output:** each agent ends with the JSON payload. The orchestrator validates it against the
-  schema. On failure it re-prompts once with the validation errors, then fails the stage.
-- **Effort:** set it from the table above through the SDK's model and effort settings. Lower effort per agent
-  before considering a cheaper model, and measure quality first.
-- Check exact option names against the current Agent SDK docs before you implement. This document fixes the
-  design, not the SDK's API.
+- Built-in Claude Code tools are disabled (`tools=[]`), only the call's MCP tools are allowed, `permission_mode="dontAsk"`
+  denies anything else, and host settings are ignored (`setting_sources=[]`).
+- Each agent runs in its own working directory (`var/runtime/<agent>`), where its skills will live.
+- `ScriptedRunner` replaces Claude in tests and in `python -m pipeline.run demo`.
 
 ## 6. Orchestrator state machine
 

@@ -47,3 +47,59 @@ def validate(schema_name: str, payload: Any) -> None:
     errs = errors_for(schema_name, payload)
     if errs:
         raise ContractError(schema_name, errs)
+
+
+# --- agent output schemas --------------------------------------------------------------------
+# Agents return *content only*. Code adds the envelope (run_id, timestamps, producer, ...) and then
+# validates the full contract. The schema sent to the model is self-contained (no external $ref) and
+# stripped of keywords structured output may not enforce; full validation still runs in code.
+
+ENVELOPE_FIELDS = {"schema_version", "run_id", "game_id", "timestamp", "status", "producer",
+                   "revision_cycle", "variant_ids", "errors"}
+_STRIP = {"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength",
+          "pattern", "format", "minItems", "maxItems", "uniqueItems", "$schema", "$id"}
+
+
+def _load(name: str) -> dict:
+    return json.loads((SCHEMA_DIR / f"{name}.schema.json").read_text())
+
+
+def _inline(node: Any, common_defs: dict, local_defs: dict) -> Any:
+    if isinstance(node, dict):
+        ref = node.get("$ref")
+        if isinstance(ref, str):
+            if ref.startswith("common.schema.json#/$defs/"):
+                return _inline(common_defs[ref.rsplit("/", 1)[1]], common_defs, common_defs)
+            if ref.startswith("#/$defs/"):
+                return _inline(local_defs[ref.rsplit("/", 1)[1]], common_defs, local_defs)
+        return {k: _inline(v, common_defs, local_defs) for k, v in node.items()
+                if k not in _STRIP and k != "$defs"}
+    if isinstance(node, list):
+        return [_inline(v, common_defs, local_defs) for v in node]
+    return node
+
+
+def content_schema(name: str) -> dict:
+    """Self-contained schema of a contract's content (envelope removed)."""
+    schema = _load(name)
+    common = _load("common")["$defs"]
+    schema.pop("allOf", None)
+    out = _inline(schema, common, schema.get("$defs", {}))
+    out["required"] = [r for r in out.get("required", []) if r not in ENVELOPE_FIELDS]
+    out["properties"] = {k: v for k, v in out.get("properties", {}).items() if k not in ENVELOPE_FIELDS}
+    out.pop("title", None)
+    return out
+
+
+def output_schema(name: str) -> dict:
+    """Self-contained, structured-output-friendly schema for an agent-only schema file."""
+    schema = _load(name)
+    return _inline(schema, _load("common")["$defs"], schema.get("$defs", {}))
+
+
+def property_schema(name: str, *path: str) -> dict:
+    """A nested property of a contract, inlined (e.g. property_schema('05_brox_report', 'findings'))."""
+    node = _load(name)
+    for p in path:
+        node = node["properties"][p] if p != "items" else node["items"]
+    return _inline(node, _load("common")["$defs"], {})

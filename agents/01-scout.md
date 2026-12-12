@@ -39,27 +39,24 @@ clean, verified, structured game data.
 Full specs: `docs/02-skills.md#agent-01`.
 
 ## 5. Tool access
-**Firecrawl** (through the Firecrawl MCP server, key in `FIRECRAWL_API_KEY`). At startup, list the
-tools the server exposes and use them as follows:
+**Firecrawl MCP server** (key in `FIRECRAWL_API_KEY`). Its tools are available to you as `mcp__firecrawl__*`.
+Check which tools the server lists, then:
 - **map / search:** discover game URLs (`discover_game_pages`)
-- **scrape** with a **JSON output format and the box-score schema:** structured extraction from a
-  single game page. Always ask for JSON, never parse raw markdown when JSON is possible.
+- **scrape** with a **JSON format and the box-score schema:** structured extraction from a single game page. Always ask
+  for JSON, never parse raw markdown when JSON is possible.
 - **extract:** when one page holds several games (scoreboard pages)
 - Wait for JavaScript rendering on live pages (use the scraper's wait or actions option) so you don't capture a
   half-loaded table.
 
-**Errors:** on a rate limit or timeout, retry with exponential backoff (2s, 4s, 8s; max 3). On a block or
-empty table, switch to the fallback source in `config/sources.yaml`. Never return data you could not
-fetch. Return `status: "partial"` or `"failed"` with an `errors[]` entry instead.
-
-Also available: `validate_payload(schema="01_game_data", payload)`. Call it on your final JSON
-before returning.
+**Errors:** on a rate limit or timeout, retry with backoff (at most 3 tries per page). On a block or empty table, switch to
+the fallback source. Never return data you could not fetch. Set `status: "partial"` with an `errors[]` entry instead.
+You have no other tools. Your built-in file, shell and web tools are disabled.
 
 ## 6. Input / output contract
-- **Input** (from the orchestrator): `{run_id, game_id, trigger_hint, source_urls?}`. The deterministic
-  poller has already seen a likely trigger. Your job is to confirm it and produce full data.
-- **Output:** one JSON object that validates against `schemas/01_game_data.schema.json`. Nothing else
-  in your final message.
+- **Input** (user message, JSON): `game_id`, `trigger_hint`, optional `source_urls`.
+- **Output:** the structured output defined by the schema: the content of `schemas/01_game_data.schema.json` without the
+  envelope (code adds `run_id`, timestamps and so on). Code then checks the schema plus the identities (points formula,
+  line-score sums). If anything fails, you get the exact problems back and must return a corrected, complete output.
 
 ## 7. Rules & quality bar
 1. Every number must come from a scraped source listed in `sources[]`. Never estimate or fill gaps.

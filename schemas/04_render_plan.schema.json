@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darkhorse.agency/schemas/04_render_plan.schema.json",
+  "title": "Agent 04 output: render plan. Code renders text-free backgrounds on Fal.ai, composites text, runs QC",
+  "type": "object",
+  "required": ["concepts"],
+  "properties": {
+    "concepts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["concept_id", "route", "seed", "style_block", "negative_prompt", "compositions", "typography"],
+        "properties": {
+          "concept_id": { "type": "string", "pattern": "^C[0-9]+$" },
+          "route": { "enum": ["cinematic_scene", "illustration", "graphic_texture"] },
+          "seed": { "type": "integer", "minimum": 0 },
+          "style_block": { "type": "string", "description": "Shared style prompt used for all three formats" },
+          "negative_prompt": { "type": "string" },
+          "compositions": {
+            "type": "object",
+            "required": ["1x1", "4x5", "9x16"],
+            "properties": {
+              "1x1": { "type": "string" },
+              "4x5": { "type": "string" },
+              "9x16": { "type": "string" }
+            }
+          },
+          "typography": {
+            "type": "object",
+            "required": ["text_color", "accent_color", "placement"],
+            "properties": {
+              "text_color": { "$ref": "common.schema.json#/$defs/hex" },
+              "accent_color": { "$ref": "common.schema.json#/$defs/hex" },
+              "placement": { "enum": ["bottom", "top", "middle"] },
+              "uppercase": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

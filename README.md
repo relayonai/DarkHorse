@@ -30,11 +30,19 @@ meme/culture-heavy brand voice.
 | 6 | Worked example (raw data → 6 variants → 3 variations emailed → Brox AI report → library) | [`docs/05-worked-example.md`](docs/05-worked-example.md) · [`examples/`](examples/) |
 | 7 | Roadmap, risks, open questions | [`docs/06-roadmap.md`](docs/06-roadmap.md) |
 
-## Code (Phase 0: Brox AI email channel)
+## Code (Phase 0: Brox AI email channel · Phase 1: orchestrator and agents)
 
 ```
 pipeline/
 ├── db.py, state.py, contracts.py, config.py, storage.py   # schema, run states + event log, validation, config, blobs
+├── orchestrator.py     # run state machine: stages, waiting on Brox AI, revisions, fallbacks, resume, library
+├── run.py              # CLI: demo, start, status, advance, retry, worker, library
+├── agents/runtime.py   # Claude Agent SDK runner (structured output, per-agent effort/tools) + scripted runner
+├── agents/stages.py    # the five stages: agent call → validation/re-prompt → side effects
+├── agent05.py          # consolidation into 3 variations, request payload, decision rules
+├── visual.py           # Fal.ai rendering, exact-size crop, text compositing, QC
+├── checks.py           # integrity rules (point identities, fact_lock, must-include facts)
+├── memory.py, payload_store.py   # learnings memory, content library, payload persistence
 └── brox/
     ├── outbox.py       # idempotent request outbox: send, retry, crash reconciliation
     ├── monitor.py      # inbox monitor: verify sender, match reply, ingest attachments, bounces, auto-replies
@@ -71,7 +79,33 @@ Run the tests on Postgres as well (CI does both):
 TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/dh_test pytest
 ```
 
-### Run the worker (delivery, inbox monitor, timeouts)
+### See the whole pipeline run (offline)
+
+```bash
+python -m pipeline.run demo --out var/demo
+```
+
+It runs all five stages with scripted agents, renders and composites 18 assets, emails three variations to a fake
+mailbox, processes a simulated Brox AI reply, and saves the winner to the library (`var/demo/winner_*.png`).
+
+### Run for real
+
+```bash
+pip install -e ".[live,gmail,postgres]"
+```
+
+```bash
+python -m pipeline.run start --game-id 2026-12-11_NYK@BOS --hint final_buzzer
+```
+
+Needs `ANTHROPIC_API_KEY`, `FIRECRAWL_API_KEY` (and Node.js for the Firecrawl MCP server), `FAL_KEY`, and the email
+settings below. Run the worker alongside it: it delivers the email, watches for Brox AI's reply and resumes the run.
+
+```bash
+python -m pipeline.run worker --interval 60
+```
+
+### Run only the email worker (delivery, inbox monitor, timeouts)
 
 ```bash
 cp config/brox.example.yaml config/brox.yaml

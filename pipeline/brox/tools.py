@@ -13,7 +13,7 @@ from sqlalchemy.engine import Engine
 from .. import state
 from ..config import BroxEmailConfig
 from ..contracts import validate
-from ..db import brox_reports, brox_requests, brox_responses, utcnow
+from ..db import as_utc, brox_reports, brox_requests, brox_responses, utcnow
 from ..storage import BlobStore
 from .gateway import EmailGateway, PermanentSendError, TransientSendError
 from .mime import strip_quoted
@@ -75,7 +75,7 @@ class BroxTools:
                 atts.append(item)
             replies.append({"response_id": r["response_id"], "message_id": r["message_id"],
                             "thread_id": r["thread_id"], "from": r["sender"], "subject": r["subject"],
-                            "received_at": r["received_at"].isoformat() if r["received_at"] else None,
+                            "received_at": as_utc(r["received_at"]).isoformat() if r["received_at"] else None,
                             "matched_by": r["matched_by"],
                             "sender_verified": r["sender_verified"], "auth_results": r["auth_results"],
                             "raw_body_path": r["body_path"], "body": strip_quoted(body), "attachments": atts})

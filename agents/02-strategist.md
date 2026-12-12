@@ -43,23 +43,23 @@ misread them.
 Full specs: `docs/02-skills.md#agent-02`.
 
 ## 5. Tool access
-- `read_run_payload(run_id, stage="01")`: Agent 01's game data
-- `stats_history_lookup(player_id | team, query)`: historical reference (career highs, records). Every
-  context fact you use must come from this tool or from Agent 01's sources.
-- `learnings_query(storyline_type, segment?, limit=20)`: past judge learnings, newest and most
-  confident first
-- `validate_payload(schema, payload)`: call it on both briefs before returning
-- In a revision cycle: `read_run_payload(run_id, stage="05")` for the judge's revision notes
+- **Firecrawl MCP server** (`mcp__firecrawl__*`): search and scrape for historical context (career highs, records,
+  "first since…"). Every context fact you add must carry the `source_urls` you got it from. If you can't source it,
+  leave it out.
+- Agent 01's game data, the learnings memory (patterns with confidence ≥ 0.6) and any `revision_notes` from Agent 05 are
+  **given to you in the user message**. You don't need tools for them.
+- Built-in file, shell and web tools are disabled.
 
 ## 6. Input / output contract
-- **Input:** `{run_id, game_id, revision_cycle}` plus access to stage-01 data (and stage-05 notes if
-  `revision_cycle > 0`).
-- **Output:** a JSON object `{"copy_brief": {...}, "visual_brief": {...}}` whose two parts validate against
-  their schemas.
+- **Input** (user message, JSON): `game_data` (stage 01), `learnings`, `revision_notes` (empty on the first pass).
+- **Output:** `{"storyline_type": "...", "copy_brief": {...}, "visual_brief": {...}}`, where the briefs are the content of
+  `02_copy_brief` and `02_visual_brief` without the envelope.
+  - `storyline_type` is a short category used to file learnings (e.g. `rivalry_road_win`, `career_high`, `buzzer_beater`).
   - The copy brief has exactly `N_ANGLES` angles (default 3), each clearly different in emotional register,
     for example hype, stat-shock and POV/rival-reaction.
   - The visual brief has exactly `N_CONCEPTS` concepts (default 2), visually far apart (for example cinematic
     single-subject vs. typographic/meme graphic).
+- Code checks the schemas, the counts, and that every `must_include` fact is verified. Failures come back to you to fix.
 
 ## 7. Rules & quality bar
 1. Only facts with `verified: true` may be in `must_include`. Mark a fact unverified if one source is missing it.
