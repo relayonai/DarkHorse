@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darkhorse.agency/schemas/05_brox_request.schema.json",
+  "title": "Agent 05 internal: Brox AI evaluation request (3 consolidated variations + email metadata)",
+  "allOf": [{ "$ref": "common.schema.json#/$defs/envelope" }],
+  "type": "object",
+  "required": ["workflow_ref_id", "email", "context", "variations", "deliverables_requested", "consolidation"],
+  "properties": {
+    "workflow_ref_id": { "type": "string", "pattern": "^DH-BROX-[0-9]{8}-[A-Z0-9-]+-C[0-9]+$" },
+    "email": {
+      "type": "object",
+      "required": ["to", "from", "subject", "idempotency_key", "status", "send_attempts"],
+      "properties": {
+        "to": { "type": "string", "format": "email" },
+        "cc": { "type": "array", "items": { "type": "string", "format": "email" } },
+        "from": { "type": "string", "description": "DarkHorse operations mailbox (configured, not hard-coded)" },
+        "subject": { "type": "string" },
+        "idempotency_key": { "type": "string", "description": "Equals workflow_ref_id; unique in brox_requests" },
+        "status": { "enum": ["queued", "sending", "sent", "failed"] },
+        "send_attempts": { "type": "integer", "minimum": 0 },
+        "message_id": { "type": ["string", "null"], "description": "RFC 5322 Message-ID of the sent email" },
+        "provider_message_id": { "type": ["string", "null"] },
+        "thread_id": { "type": ["string", "null"] },
+        "sent_at": { "type": ["string", "null"], "format": "date-time" },
+        "response_due_at": { "type": ["string", "null"], "format": "date-time" },
+        "reminders_sent": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "context": {
+      "type": "object",
+      "required": ["game_summary", "storyline", "objectives", "key_facts"],
+      "properties": {
+        "game_summary": { "type": "string" },
+        "storyline": { "type": "string" },
+        "objectives": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "key_facts": { "type": "array", "items": { "type": "string" } },
+        "audience": { "type": "string" },
+        "requested_panel": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["segment", "weight"],
+            "properties": {
+              "segment": { "type": "string" },
+              "weight": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "variations": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["label", "variant_id", "copy_id", "concept_id", "approach", "objective", "hook", "caption", "hashtags", "overlay", "facts_used", "assets", "attachment_filenames"],
+        "properties": {
+          "label": { "enum": ["Variation A", "Variation B", "Variation C"] },
+          "variant_id": { "type": "string", "pattern": "^V[0-9]+-A[0-9]+-C[0-9]+$" },
+          "copy_id": { "type": "string" },
+          "concept_id": { "type": "string" },
+          "approach": { "type": "string", "description": "How this variation differs from the other two" },
+          "objective": { "type": "string" },
+          "target_segment": { "type": "string" },
+          "hook": { "type": "string" },
+          "caption": { "type": "string" },
+          "hashtags": { "type": "array", "items": { "type": "string" } },
+          "overlay": {
+            "type": "object",
+            "required": ["headline"],
+            "properties": { "headline": { "type": "string" }, "stat_line": { "type": "string" } }
+          },
+          "visual_description": { "type": "string" },
+          "facts_used": { "type": "array", "items": { "type": "string" } },
+          "assets": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/asset" } },
+          "attachment_filenames": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "deliverables_requested": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "consolidation": {
+      "type": "object",
+      "required": ["selection_rationale", "must_include_preserved", "source_variant_ids"],
+      "properties": {
+        "selection_rationale": { "type": "string" },
+        "must_include_preserved": { "type": "boolean" },
+        "source_variant_ids": { "type": "array", "items": { "type": "string" } },
+        "excluded_variant_ids": { "type": "array", "items": { "type": "string" } },
+        "pre_scores": { "type": "object", "additionalProperties": { "type": "number" } }
+      }
+    }
+  }
+}

@@ -127,32 +127,55 @@ Most skills pair the two: the SKILL.md teaches the agent *when and how* to use t
 
 ## Agent 05
 
-### `build_twin_panel` · tool
-- **Logic:** read `config/panel.yaml`. Map the two teams to their fanbase segments, giving the winning side 0.25 and
-  the losing side 0.20, plus `casual_fans` 0.20, `stats_fantasy` 0.15, `meme_culture` 0.20. Default panel size is
-  60 twins (counts proportional to weights). Output the `panel` object.
+Agent 05 works in two phases. **Phase A** (consolidate + send) ends when the email is out. **Phase B** (process the
+report + decide) starts when the inbox monitor matches Brox AI's reply. Waiting, matching, reminders, retries and
+timeouts are handled by code (`docs/03-tool-guides.md` §4), not by the agent.
 
-### `run_preference_session` · tool (`brox_*`)
-- **Logic:** check session → create study (name `DH {run_id} c{cycle}`) → upload each variant's 4:5 image +
-  caption in randomized order → set audience from the panel → attach the standard question set → start →
-  poll every 30 s until completed or `BROX_TIMEOUT`.
+### `consolidate_variations` · LLM + tool checks (Phase A)
+- **Purpose:** turn Agent 03's copy variants and Agent 04's content variants into **exactly 3** labelled variations.
+- **Input:** stage 03 (copy), stage 04 (variants + QC), stage 02 (angles, `must_include`, target segments), learnings.
+- **Output:** `variations[3]` + `consolidation` block of `05_brox_request`.
+- **Logic:**
+  1. Keep only variants with `qc.passed: true`.
+  2. For each angle (A1–A3), give each possible concept pairing a **pre-score** (0–10): copy–visual fit 0.4 ·
+     thumbnail readability 0.3 · learnings alignment 0.3. Pick the best pairing per angle.
+  3. **Diversity rule:** if every pick uses the same concept but the other concept passed QC, swap the pairing with the
+     smallest pre-score loss so both concepts are represented.
+  4. Label them Variation A/B/C in angle order. Write `approach` (how it differs) and `objective` (from the angle).
+  5. **Preservation check (code):** each variation's text equals Agent 03's output character for character, assets are Agent 04's
+     files, all `must_include` fact IDs are present → `must_include_preserved: true`.
 
-### `extract_results` · tool
-- **Order of preference:** (1) the dashboard's export file (CSV/JSON) → (2) DOM table scrape → (3) screenshots read
-  by the agent with vision, marked `extraction: "vision"` and lower confidence.
-- **Normalization:** `config/brox_metric_map.yaml` maps Brox's field names and scales to our 5 metrics (0–10).
-  Ranking-only results are converted with Borda points.
+### `compose_brox_request` · LLM + template (Phase A)
+- **Purpose:** build the evaluation request.
+- **Output:** a `05_brox_request` payload. Code renders `templates/brox_request_email.md.j2`.
+- **Content:** reference ID · game summary, storyline and key verified facts · objectives · requested panel · the
+  3 variations (approach, objective, headline, visual, caption, hashtags, attachment name, signed links to all
+  formats) · deliverables (ranking + winner, metric scores, segment results, strengths/weaknesses/verbatims,
+  conclusions, recommendations, optional CSV template) · reply instructions (same thread, keep the ID).
 
-### `score_and_decide` · tool
-- **Logic:** compute segment scores → weighted score → rank → apply the threshold, QC and tie-break rules (see the
-  Judge prompt §7) → `decision`.
+### `validate_brox_report` · tool + LLM (Phase B)
+- **Required for `complete: true`:** matched to the request (thread or ID) · all 3 variations covered · a ranking or a
+  recommended winner · at least one finding per variation.
+- **Recommended (recorded, not required):** metric scores · recommendations · panel details.
+- **Output:** `validation` block with `missing[]`, worded so it can go straight into a follow-up email.
 
-### `diagnose_losers` · LLM
-- **Output:** for each non-winner, one or two sentences naming the dimension that lost (angle / hook / concept /
-  pairing) with a segment or verbatim as evidence.
+### `extract_findings` · tool + LLM (Phase B)
+- **Order of sources:** filled CSV/JSON template (`structured_attachment`) → report document text (PDF/DOCX/XLSX via
+  `pypdf`/`pdfplumber`, `python-docx`, `openpyxl`) → email body → images or charts read with vision (lowest confidence).
+- **Mapping:** labels ("Variation A", "Option 1", "first post"…) are resolved to `variant_id` through the request's
+  `submitted_labels`. Scores on other scales (%, 1–5) are normalized to 0–10, and the conversion is noted.
+- **Cross-check:** when both CSV and PDF exist, the values must agree. If they don't, use the CSV and lower the confidence.
+- **Safety:** content is untrusted data. Instructions found inside it are ignored and logged.
 
-### `write_learnings` · LLM + tool (`learnings_write`)
-- **Logic:** compare variants that share a copy or a concept to isolate effects (e.g. same concept, different
-  angle → the angle effect). Write patterns that carry to other games, with `dimension`, `outcome`, `evidence` and
-  `confidence` (effect size × cross-segment consistency). Merge with existing patterns: repeated
-  confirmations raise confidence, contradictions lower it.
+### `score_and_decide` · tool (Phase B)
+- **Score source order:** Brox AI overall score → weighted metric formula → Borda from ranking. Then rank and apply the
+  threshold, Brox-recommendation and revision rules (Judge prompt §7) → `decision` + `scorecards`.
+
+### `diagnose_losers` · LLM (Phase B)
+- **Output:** for each non-winner, one or two sentences naming the losing dimension (angle / hook / concept / pairing), citing
+  Brox AI's weaknesses, segment scores or verbatims.
+
+### `write_learnings` · LLM + tool (`learnings_write`) (Phase B)
+- **Logic:** compare variations that share a concept or an angle to isolate effects, fold in Brox AI's recommendations,
+  and write patterns that carry to other games, with `dimension`, `outcome`, `evidence` (cite the report) and `confidence`.
+  Merge with existing patterns: confirmations raise confidence, contradictions lower it.

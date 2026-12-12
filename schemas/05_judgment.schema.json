@@ -1,49 +1,157 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://darkhorse.agency/schemas/05_judgment.schema.json",
-  "title": "Handoff 05 -> 02 / library: Judgment (Judge -> Strategist + content library)",
-  "allOf": [{ "$ref": "common.schema.json#/$defs/envelope" }],
+  "title": "Handoff 05 -> 02 / library: Judgment (Judge -> Strategist + content library), built from the Brox AI report",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/envelope"
+    }
+  ],
   "type": "object",
-  "required": ["decision", "brox_session", "panel", "scorecards", "learnings"],
+  "required": [
+    "decision",
+    "brox_session",
+    "scorecards",
+    "learnings"
+  ],
   "properties": {
     "decision": {
       "type": "object",
-      "required": ["mode", "threshold"],
+      "required": [
+        "mode",
+        "threshold"
+      ],
       "properties": {
-        "mode": { "enum": ["winner", "revise", "fallback"] },
-        "winner_variant_id": { "type": ["string", "null"] },
-        "threshold": { "type": "number" },
-        "reason": { "type": "string" }
+        "mode": {
+          "enum": [
+            "winner",
+            "revise",
+            "fallback"
+          ]
+        },
+        "winner_variant_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "reason": {
+          "type": "string"
+        }
       }
     },
     "brox_session": {
       "type": "object",
-      "required": ["method", "status"],
+      "required": [
+        "method",
+        "status"
+      ],
       "properties": {
-        "method": { "enum": ["browser", "mcp", "api"] },
-        "status": { "enum": ["completed", "timeout", "failed", "skipped"] },
-        "session_ref": { "type": "string" },
-        "dashboard_url": { "type": "string", "format": "uri" },
-        "started_at": { "type": "string", "format": "date-time" },
-        "completed_at": { "type": "string", "format": "date-time" },
-        "raw_export_path": { "type": "string" },
-        "screenshots": { "type": "array", "items": { "type": "string" } }
+        "method": {
+          "enum": [
+            "email",
+            "browser",
+            "mcp",
+            "api"
+          ]
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "timeout",
+            "failed",
+            "skipped"
+          ]
+        },
+        "session_ref": {
+          "type": "string"
+        },
+        "dashboard_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "raw_export_path": {
+          "type": "string"
+        },
+        "screenshots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "workflow_ref_id": {
+          "type": "string",
+          "pattern": "^DH-BROX-[0-9]{8}-[A-Z0-9-]+-C[0-9]+$"
+        },
+        "request_message_id": {
+          "type": "string"
+        },
+        "response_message_id": {
+          "type": "string"
+        },
+        "thread_id": {
+          "type": "string"
+        },
+        "report_id": {
+          "type": "string"
+        },
+        "reminders_sent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "submitted_labels": {
+          "type": "object",
+          "description": "Variation label -> variant_id",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
       }
     },
     "panel": {
       "type": "object",
-      "required": ["size", "segments"],
+      "required": [
+        "size",
+        "segments"
+      ],
       "properties": {
-        "size": { "type": "integer", "minimum": 0 },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
         "segments": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["segment", "count", "weight"],
+            "required": [
+              "segment",
+              "count",
+              "weight"
+            ],
             "properties": {
-              "segment": { "type": "string" },
-              "count": { "type": "integer", "minimum": 0 },
-              "weight": { "type": "number", "minimum": 0, "maximum": 1 }
+              "segment": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
             }
           }
         }
@@ -53,25 +161,80 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["variant_id", "weighted_score", "rank", "metrics"],
+        "required": [
+          "variant_id",
+          "weighted_score",
+          "rank",
+          "metrics"
+        ],
         "properties": {
-          "variant_id": { "type": "string" },
-          "weighted_score": { "type": "number", "minimum": 0, "maximum": 10 },
-          "rank": { "type": "integer", "minimum": 1 },
-          "first_choice_share": { "type": "number", "minimum": 0, "maximum": 1 },
+          "variant_id": {
+            "type": "string"
+          },
+          "weighted_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "first_choice_share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
           "metrics": {
             "type": "object",
             "properties": {
-              "stop_scroll": { "type": "number" },
-              "share_intent": { "type": "number" },
-              "comment_intent": { "type": "number" },
-              "save_intent": { "type": "number" },
-              "clarity": { "type": "number" }
+              "stop_scroll": {
+                "type": "number"
+              },
+              "share_intent": {
+                "type": "number"
+              },
+              "comment_intent": {
+                "type": "number"
+              },
+              "save_intent": {
+                "type": "number"
+              },
+              "clarity": {
+                "type": "number"
+              }
             }
           },
-          "segment_scores": { "type": "object", "additionalProperties": { "type": "number" } },
-          "verbatims": { "type": "array", "items": { "type": "string" } },
-          "loss_diagnosis": { "type": "string" }
+          "segment_scores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "verbatims": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "loss_diagnosis": {
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "Variation A",
+              "Variation B",
+              "Variation C"
+            ]
+          },
+          "score_source": {
+            "enum": [
+              "brox_overall_score",
+              "brox_metrics",
+              "ranking_borda"
+            ],
+            "description": "How weighted_score was derived from the Brox report"
+          }
         }
       }
     },
@@ -79,10 +242,21 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["target", "note"],
+        "required": [
+          "target",
+          "note"
+        ],
         "properties": {
-          "target": { "enum": ["agent_02_strategist", "agent_03_voice", "agent_04_designer"] },
-          "note": { "type": "string" }
+          "target": {
+            "enum": [
+              "agent_02_strategist",
+              "agent_03_voice",
+              "agent_04_designer"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
         }
       }
     },
@@ -90,16 +264,50 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["pattern", "outcome", "evidence", "confidence"],
+        "required": [
+          "pattern",
+          "outcome",
+          "evidence",
+          "confidence"
+        ],
         "properties": {
-          "pattern": { "type": "string" },
-          "dimension": { "enum": ["angle", "hook_formula", "visual_concept", "palette", "typography", "caption_length", "hashtags", "storyline_type"] },
-          "outcome": { "enum": ["won", "lost"] },
-          "evidence": { "type": "string" },
-          "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+          "pattern": {
+            "type": "string"
+          },
+          "dimension": {
+            "enum": [
+              "angle",
+              "hook_formula",
+              "visual_concept",
+              "palette",
+              "typography",
+              "caption_length",
+              "hashtags",
+              "storyline_type"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "won",
+              "lost"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
         }
       }
     },
-    "library_record_id": { "type": ["string", "null"] }
+    "library_record_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
   }
 }

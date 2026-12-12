@@ -1,7 +1,7 @@
 # 05 · Worked Example: One Full Run
 
-> ⚠️ **Illustrative sample data.** The game, players (Marcus Hale, Devin Okafor), stats, sources and Brox.AI
-> results below are invented to show the pipeline end to end. They are not a real game or real research results.
+> ⚠️ **Illustrative sample data.** The game, players (Marcus Hale, Devin Okafor), stats, sources and Brox AI
+> reply and results below are invented to show the pipeline end to end. They are not a real game or real research results.
 > The full payloads are in `examples/` and validate against `schemas/`.
 
 **Run:** `run_20261211_nyk-bos` · **Game:** Knicks @ Celtics, Dec 11 2026 · **Result:** NYK 118, BOS 115 (OT)
@@ -87,43 +87,83 @@ moody vignette, product photography, ultra detailed` (same negative prompt).
 | V5-A3-C1 | POV × Cold-Blooded | ✓ |
 | V6-A3-C2 | POV × Receipt | ✓ |
 
-## Stage 5: Judge → `examples/05_judgment.json`
+## Stage 5: Judge, Phase A: consolidate and email → `examples/05_brox_request.json`
 
-**Panel:** 60 Brox.AI NBA-fan twins: knicks_fans 15 (w 0.25) · celtics_fans 12 (0.20) · casual_fans 12 (0.20) ·
-stats_fantasy 9 (0.15) · meme_culture 12 (0.20). Tested on the 4:5 asset + caption, randomized order.
-Brox study took 9.5 min (03:48 → 03:57 UTC).
+**Consolidation.** All 6 variants passed QC. One variation per copy angle, with the best-fitting visual for each, and both
+concepts represented:
 
-| Rank | Variant | Weighted | 1st-choice | Knicks | Celtics | Casual | Stats | Meme |
-|---|---|---|---|---|---|---|---|---|
-| **1** | **V5-A3-C1** | **8.12** | **38%** | 8.9 | **7.9** | 8.0 | 6.9 | 8.4 |
-| 2 | V1-A1-C1 | 7.36 | 22% | 8.8 | 5.8 | 7.6 | 6.8 | 7.3 |
-| 3 | V3-A2-C1 | 6.86 | 15% | 7.4 | 5.9 | 6.5 | 8.3 | 6.4 |
-| 4 | V2-A1-C2 | 6.60 | 11% | 7.8 | 5.2 | 6.7 | 6.6 | 6.4 |
-| 5 | V4-A2-C2 | 6.16 | 8% | 6.6 | 5.0 | 5.7 | 7.9 | 5.9 |
-| 6 | V6-A3-C2 | 5.81 | 6% | 6.4 | 5.3 | 5.6 | 5.0 | 6.4 |
+| Pre-score | A1 Hype | A2 Stat-shock | A3 POV |
+|---|---|---|---|
+| C1 Cold-Blooded | **8.0** | 7.4 | **8.3** |
+| C2 The Receipt | 7.1 | **7.6** | 6.5 |
 
-**Decision:** `winner` → **V5-A3-C1** (8.12 ≥ threshold 7.0). It led 4 of 5 segments, and it was the only variant that also
-engaged the losing fanbase (celtics_fans 7.9 vs ≤ 5.9 for everything else).
+| Label | Variant | Approach | Objective |
+|---|---|---|---|
+| **Variation A** | V1-A1-C1 | Hype, for Knicks fans, cinematic silhouette | Shares and reposts from the winning fanbase |
+| **Variation B** | V4-A2-C2 | Stat-shock, for stats/fantasy fans, receipt graphic | Saves and credibility |
+| **Variation C** | V5-A3-C1 | Rival POV meme, pulls both fanbases into the comments, cinematic silhouette | Comments from the losing fanbase |
+
+Preservation check: the copy and images are Agent 03/04's originals, and F1 and F2 are present in all three ✓.
+
+**Email** (rendered from `templates/brox_request_email.md.j2`), one email for all three variations:
+
+| Field | Value |
+|---|---|
+| To | efe@brox.ai |
+| Subject | `[DH-BROX-20261211-NYKBOS-C0] DarkHorse evaluation request: Knicks @ Celtics (Dec 11), 3 Instagram variations` |
+| Header | `X-DarkHorse-Workflow-ID: DH-BROX-20261211-NYKBOS-C0` |
+| Body | Reference ID · context (game, storyline, key facts, audience) · 3 objectives · requested panel · Variation A/B/C (approach, objective, headline, visual, caption, hashtags, signed links to all formats) · 7 requested deliverables · reply instructions |
+| Attachments | `…_Variation-A_4x5.jpg`, `…_Variation-B_4x5.jpg`, `…_Variation-C_4x5.jpg`, `…_scores_template.csv` |
+| Sent | 03:49:02 UTC, attempt 1 → status **`AWAITING_BROX_RESPONSE`**, reply due by 03:49 UTC the next day, reminder at 09:49 |
+
+## Stage 5: waiting (code only)
+The run holds no worker. The inbox monitor watches the operations mailbox. Other games keep running.
+
+## Stage 5: Judge, Phase B: report → `examples/05_brox_report.json`, `examples/05_judgment.json`
+
+**Reply received** 09:12:40 UTC (5 h 24 min, before the reminder was due) from `efe@brox.ai`.
+- Sender on the allowlist, SPF/DKIM/DMARC pass ✓ · matched by **email thread** (also has In-Reply-To + ID in the subject) ✓
+- Attachments: `…_report.pdf` (842 KB) and the filled `…_scores.csv`. Both passed the type check, size limit and malware scan,
+  were hashed and stored under `runs/run_20261211_nyk-bos/brox/DH-BROX-20261211-NYKBOS-C0/`.
+- **Validation:** matched ✓ · all 3 variations ✓ · ranking + winner ✓ · findings for each ✓ · metric scores ✓ ·
+  recommendations ✓ → `complete: true`, no follow-up needed.
+- **Extraction:** scores from the CSV, findings and verbatims from the PDF, cross-checked → confidence 0.95.
+
+**Brox AI's findings** (60 NBA-fan twins: knicks 15 · celtics 12 · casual 12 · stats/fantasy 9 · meme 12):
+
+| Rank | Variation | Variant | Overall | 1st-choice | Knicks | Celtics | Casual | Stats | Meme |
+|---|---|---|---|---|---|---|---|---|---|
+| **1** | **C** | **V5-A3-C1** | **8.12** | **52%** | 8.9 | **7.9** | 8.0 | 6.9 | 8.4 |
+| 2 | A | V1-A1-C1 | 7.36 | 33% | 8.8 | 5.8 | 7.6 | 6.8 | 7.3 |
+| 3 | B | V4-A2-C2 | 6.16 | 15% | 6.6 | 5.0 | 5.7 | 7.9 | 5.9 |
+
+**Conclusions (from the report):** Variation C is the clear winner because it's the only one that engages both fanbases · the
+cinematic visual beat the typographic receipt · stat-led copy drives saves, not stop-scroll.
+**Recommendations:** on rivalry games, keep one angle that invites the losing fanbase to comment · avoid stat-heavy copy on
+stat-heavy visuals.
+
+**Decision:** `winner` → **Variation C / V5-A3-C1** (8.12 ≥ 7.0, Brox AI's recommended winner, `score_source: brox_overall_score`).
 
 **Sample verbatims:**
 - *[celtics_fans]* "Hate this. Commenting anyway. That's the point, right?"
 - *[meme_culture]* "The POV + the silhouette is perfect, I'd send this to my group chat"
-- *[stats_fantasy on V4]* "Receipt + stats is clever" · *[meme_culture on V4]* "Too much reading, feels like a spreadsheet"
+- *[meme_culture on B]* "Too much reading, feels like a spreadsheet"
 
 **Why the others lost (`diagnose_losers`):**
-- V1: great with Knicks fans, but gave Celtics fans nothing to reply to (lost on comment_intent).
-- V3: highest save_intent, but stat-first copy reads slower in the feed (lower stop-scroll).
-- V4/V2: the receipt visual repeated what the copy already said.
-- V6: the POV joke needs the moment pictured, and the receipt image breaks it.
+- A (V1): great with Knicks fans, but gave Celtics fans nothing to reply to (Brox AI weakness #1).
+- B (V4): the stat copy repeated the stat-heavy receipt visual, so casual and meme fans found it too much to read.
 
-**Learnings written to memory:**
+**Learnings written to memory** (each cites the Brox AI report):
 
 | Pattern | Dimension | Outcome | Confidence |
 |---|---|---|---|
 | On rivalry road wins, POV/rival-reaction framing beat pure hype | angle | won | 0.75 |
-| Cinematic single-subject (C1) beat typographic receipt (C2) with every angle (avg 7.45 vs 6.19) | visual_concept | won | 0.85 |
+| Cinematic single-subject (C1) beat the typographic receipt (C2) | visual_concept | won | 0.70 |
 | Stat-heavy copy on a stat-heavy visual is redundant | visual_concept | lost | 0.70 |
 | Stat-shock copy drives saves, not stop-scroll | hook_formula | lost | 0.60 |
+
+**Stored together:** the Brox AI report (`brox_reports`), the request with the 3 submitted variations (`brox_requests`),
+the stage 03/04 outputs (`payloads`), and the email event log (`brox_email_events`), all linked by `run_id` and `workflow_ref_id`.
 
 ## Final output: content library record `lib_20261211_nyk-bos_V5`
 
@@ -133,23 +173,31 @@ engaged the losing fanbase (celtics_fans 7.9 vs ≤ 5.9 for everything else).
 | caption | (A3 caption above) |
 | hashtags | #Knicks #NewYorkForever #NBA #Celtics #MarcusHale #NBATwitter #Clutch |
 | asset_1x1 / 4x5 / 9x16 | `runs/run_20261211_nyk-bos/variants/V5-A3-C1_{1x1,4x5,9x16}.png` |
-| weighted_score | 8.12 (Brox.AI, 60 twins) |
+| weighted_score | 8.12 (Brox AI report `brox_rpt_20261211_nyk-bos_c0`, 60 twins) |
 | status | `ready` |
 
-**Total time:** trigger 03:40 → library 03:59 UTC ≈ **19 min**, inside the 20-min target.
+**Total time:** trigger 03:40 → email sent 03:49 (9 min automated) → Brox AI reply 09:12 → library 09:15 UTC.
+End-to-end time is set by Brox AI's turnaround (here ~5.4 h).
 
 ---
 
 ## What a revision cycle would have looked like
-If the best score had been, say, 6.6 (below 7.0), the Judge would return `mode: "revise"` with notes such as:
+If Brox AI's best score had been, say, 6.6 (below 7.0), the Judge would return `mode: "revise"` with notes built from Brox AI's
+recommendations, such as:
 
 ```json
 [
-  {"target": "agent_03_voice", "note": "All hooks were celebration-only; add one angle that gives celtics_fans a reason to comment (comment_intent max 5.9)."},
-  {"target": "agent_04_designer", "note": "C2 receipt duplicated the copy; replace with a moment-depicting concept."}
+  {"target": "agent_03_voice", "note": "Brox AI: all hooks were celebration-only; add an angle that gives celtics_fans a reason to comment."},
+  {"target": "agent_04_designer", "note": "Brox AI: the receipt visual duplicated the copy; replace it with a concept that shows the moment."}
 ]
 ```
 
-The orchestrator then re-runs Agent 02 (with the notes) → 03 → 04 for only the named dimensions. Unchanged copy or
-backgrounds are reused, and it runs a second Brox study (`revision_cycle: 1`). After `MAX_REVISIONS` (2), the best variant
-across all cycles ships, marked below the threshold.
+The orchestrator re-runs only the named dimensions (Agent 02 with the notes → 03 → 04). Agent 05 then consolidates 3 new
+variations and sends a **new email** with reference ID `DH-BROX-20261211-NYKBOS-C1`, which says which earlier request it follows.
+After `MAX_REVISIONS` (2), the best variation across all cycles ships, marked below the threshold.
+
+## What an incomplete report would have looked like
+If the reply had ranked the variations but given no findings for Variation B, `validate_brox_report` would set
+`complete: false, missing: ["findings for Variation B"]`. Agent 05 would send one follow-up in the same thread ("Thanks, Efe!
+Could you add the findings for Variation B? Reference DH-BROX-20261211-NYKBOS-C0"), and the run would stay
+`AWAITING_BROX_RESPONSE` until the completed reply was matched.

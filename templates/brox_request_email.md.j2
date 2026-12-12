@@ -1,0 +1,53 @@
+{# Rendered by brox_send_request from a validated 05_brox_request payload. Agent 05 never writes raw email. #}
+Subject: [{{ workflow_ref_id }}] DarkHorse evaluation request: {{ game_title }}, 3 Instagram variations
+
+Hi Efe,
+
+Please evaluate the three Instagram post variations below with your NBA-fan digital twins.
+
+Workflow reference ID: {{ workflow_ref_id }}
+(Please keep this ID in the subject line and reply in this thread.)
+
+CONTEXT
+- Game: {{ context.game_summary }}
+- Storyline: {{ context.storyline }}
+- Key facts:
+{% for f in context.key_facts %}  • {{ f }}
+{% endfor %}
+- Audience: {{ context.audience }}
+
+OBJECTIVES
+{% for o in context.objectives %}{{ loop.index }}. {{ o }}
+{% endfor %}
+REQUESTED PANEL (if possible)
+{% for s in context.requested_panel %}- {{ s.segment }}: {{ (s.weight * 100) | round | int }}%
+{% endfor %}
+{% for v in variations %}
+==================================================
+{{ v.label | upper }}  (attachment: {{ v.attachment_filenames | join(", ") }})
+==================================================
+Approach: {{ v.approach }}
+Objective: {{ v.objective }}
+On-image headline: {{ v.overlay.headline }}{% if v.overlay.stat_line %} | {{ v.overlay.stat_line }}{% endif %}
+Visual: {{ v.visual_description }}
+
+Caption:
+{{ v.caption }}
+
+Hashtags: {{ v.hashtags | join(" ") }}
+All formats (links valid {{ link_ttl }}):
+{% for a in v.assets %}  - {{ a.format }}: {{ a.public_url }}
+{% endfor %}
+{% endfor %}
+==================================================
+WHAT WE NEED BACK
+==================================================
+{% for d in deliverables_requested %}{{ loop.index }}. {{ d }}
+{% endfor %}
+A PDF or document report is perfect. If you can, also fill in the attached
+"{{ workflow_ref_id }}_scores_template.csv" (columns: label, overall_score, stop_scroll,
+share_intent, comment_intent, save_intent, clarity, first_choice_share).
+
+Thank you!
+DarkHorse Agency, automated content pipeline
+Reference: {{ workflow_ref_id }}

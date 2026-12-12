@@ -1,0 +1,276 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261211_nyk-bos",
+  "game_id": "2026-12-11_NYK@BOS",
+  "timestamp": "2026-12-12T03:49:02Z",
+  "status": "ok",
+  "producer": "agent_05_judge",
+  "revision_cycle": 0,
+  "variant_ids": [
+    "V1-A1-C1",
+    "V4-A2-C2",
+    "V5-A3-C1"
+  ],
+  "workflow_ref_id": "DH-BROX-20261211-NYKBOS-C0",
+  "email": {
+    "to": "efe@brox.ai",
+    "cc": [],
+    "from": "<darkhorse-ops-mailbox>",
+    "subject": "[DH-BROX-20261211-NYKBOS-C0] DarkHorse evaluation request: Knicks @ Celtics (Dec 11), 3 Instagram variations",
+    "idempotency_key": "DH-BROX-20261211-NYKBOS-C0",
+    "status": "sent",
+    "send_attempts": 1,
+    "message_id": "<DH-BROX-20261211-NYKBOS-C0.1733975342@darkhorse.agency>",
+    "provider_message_id": "<provider-id>",
+    "thread_id": "<provider-thread-id>",
+    "sent_at": "2026-12-12T03:49:02Z",
+    "response_due_at": "2026-12-13T03:49:02Z",
+    "reminders_sent": 0
+  },
+  "context": {
+    "game_summary": "Final (OT): New York Knicks 118, Boston Celtics 115 at TD Garden, Dec 11 2026.",
+    "storyline": "Marcus Hale drops a career-high 44 and buries a 27-ft step-back three with 4.1s left in OT.",
+    "objectives": [
+      "Identify which of the three variations NBA fans aged 18-35 are most likely to stop on, share, comment on and save on Instagram",
+      "Explain why each variation wins or loses, by fan segment",
+      "Recommend improvements we can apply to future posts"
+    ],
+    "key_facts": [
+      "Final: Knicks 118, Celtics 115 (OT)",
+      "Hale: 44 PTS (career high, previous 39), 9 REB, 7 AST, 7-12 3PT",
+      "Go-ahead 27-ft step-back three with 4.1s left in OT"
+    ],
+    "audience": "NBA fans on Instagram, aged 18-35",
+    "requested_panel": [
+      {
+        "segment": "knicks_fans",
+        "weight": 0.25
+      },
+      {
+        "segment": "celtics_fans",
+        "weight": 0.2
+      },
+      {
+        "segment": "casual_fans",
+        "weight": 0.2
+      },
+      {
+        "segment": "stats_fantasy",
+        "weight": 0.15
+      },
+      {
+        "segment": "meme_culture",
+        "weight": 0.2
+      }
+    ]
+  },
+  "variations": [
+    {
+      "label": "Variation A",
+      "variant_id": "V1-A1-C1",
+      "copy_id": "A1",
+      "concept_id": "C1",
+      "approach": "Hype: pure celebration of the dagger, written for Knicks fans, on the cinematic silhouette visual.",
+      "objective": "Maximize shares and reposts from the winning fanbase.",
+      "target_segment": "knicks_fans",
+      "hook": "He really said goodnight in Boston 🤫",
+      "caption": "He really said goodnight in Boston 🤫\n\nMarcus Hale: 44 points. Career high. Step-back three with 4.1 seconds left in OT to seal it, 118-115.\n\nTD Garden had nothing to say after that one.\n\nWhere does this rank among Hale's best games? 👇",
+      "hashtags": [
+        "#Knicks",
+        "#NewYorkForever",
+        "#NBA",
+        "#Celtics",
+        "#MarcusHale",
+        "#NBATwitter",
+        "#Clutch"
+      ],
+      "overlay": {
+        "headline": "GOODNIGHT, BOSTON",
+        "stat_line": "44 PTS • CAREER HIGH • OT DAGGER"
+      },
+      "visual_description": "Cold-Blooded: Back-lit silhouette of a basketball player in a royal-blue and orange uniform, frozen at the top of a jump-shot follow-through, ball mid-air toward the rim",
+      "facts_used": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F6"
+      ],
+      "assets": [
+        {
+          "format": "1x1",
+          "width": 1080,
+          "height": 1080,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V1-A1-C1_1x1.png",
+          "public_url": "https://storage.darkhorse.example/signed/V1-A1-C1_1x1.png?expires=7d"
+        },
+        {
+          "format": "4x5",
+          "width": 1080,
+          "height": 1350,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V1-A1-C1_4x5.png",
+          "public_url": "https://storage.darkhorse.example/signed/V1-A1-C1_4x5.png?expires=7d"
+        },
+        {
+          "format": "9x16",
+          "width": 1080,
+          "height": 1920,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V1-A1-C1_9x16.png",
+          "public_url": "https://storage.darkhorse.example/signed/V1-A1-C1_9x16.png?expires=7d"
+        }
+      ],
+      "attachment_filenames": [
+        "DH-BROX-20261211-NYKBOS-C0_Variation-A_4x5.jpg"
+      ]
+    },
+    {
+      "label": "Variation B",
+      "variant_id": "V4-A2-C2",
+      "copy_id": "A2",
+      "concept_id": "C2",
+      "approach": "Stat-shock: the stat line is the punchline, written for stats/fantasy fans, on the typographic receipt visual.",
+      "objective": "Maximize saves and credibility with stat-driven fans.",
+      "target_segment": "stats_fantasy",
+      "hook": "44. In Boston. In OT. Read that again.",
+      "caption": "44. In Boston. In OT. Read that again. 📈\n\nMarcus Hale tonight:\n44 PTS (career high)\n9 REB\n7 AST\n7-12 from three\n\nKnicks win 118-115 and the box score is doing all the talking.\n\nDrop your Hale prop slip if you cashed 💸",
+      "hashtags": [
+        "#Knicks",
+        "#NewYorkForever",
+        "#NBA",
+        "#Celtics",
+        "#MarcusHale",
+        "#FantasyBasketball",
+        "#NBAStats"
+      ],
+      "overlay": {
+        "headline": "READ THAT AGAIN",
+        "stat_line": "44 PTS • 9 REB • 7 AST • 7-12 3PT"
+      },
+      "visual_description": "The Receipt: Oversized crumpled paper receipt on a hardwood court floor, lit by a single spotlight, blank receipt lines for stats",
+      "facts_used": [
+        "F1",
+        "F2",
+        "F3",
+        "F5"
+      ],
+      "assets": [
+        {
+          "format": "1x1",
+          "width": 1080,
+          "height": 1080,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V4-A2-C2_1x1.png",
+          "public_url": "https://storage.darkhorse.example/signed/V4-A2-C2_1x1.png?expires=7d"
+        },
+        {
+          "format": "4x5",
+          "width": 1080,
+          "height": 1350,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V4-A2-C2_4x5.png",
+          "public_url": "https://storage.darkhorse.example/signed/V4-A2-C2_4x5.png?expires=7d"
+        },
+        {
+          "format": "9x16",
+          "width": 1080,
+          "height": 1920,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V4-A2-C2_9x16.png",
+          "public_url": "https://storage.darkhorse.example/signed/V4-A2-C2_9x16.png?expires=7d"
+        }
+      ],
+      "attachment_filenames": [
+        "DH-BROX-20261211-NYKBOS-C0_Variation-B_4x5.jpg"
+      ]
+    },
+    {
+      "label": "Variation C",
+      "variant_id": "V5-A3-C1",
+      "copy_id": "A3",
+      "concept_id": "C1",
+      "approach": "Rival POV meme: framed from the Celtics fan's pain to pull both fanbases into the comments, on the cinematic silhouette visual.",
+      "objective": "Maximize comments by engaging the losing fanbase.",
+      "target_segment": "meme_culture",
+      "hook": "POV: you're a Celtics fan at 0:04.1 in OT",
+      "caption": "POV: you're a Celtics fan at 0:04.1 in OT 🧍‍♂️\n\nMarcus Hale pulls up from 27 feet. Splash. 44 points, a career high, and a 118-115 Knicks win at the Garden.\n\nCeltics fans, we're listening… tag the friend who left early 😭",
+      "hashtags": [
+        "#Knicks",
+        "#NewYorkForever",
+        "#NBA",
+        "#Celtics",
+        "#MarcusHale",
+        "#NBATwitter",
+        "#Clutch"
+      ],
+      "overlay": {
+        "headline": "POV: 0:04.1 LEFT IN OT",
+        "stat_line": "HALE 44 • KNICKS 118-115"
+      },
+      "visual_description": "Cold-Blooded: Back-lit silhouette of a basketball player in a royal-blue and orange uniform, frozen at the top of a jump-shot follow-through, ball mid-air toward the rim",
+      "facts_used": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F6"
+      ],
+      "assets": [
+        {
+          "format": "1x1",
+          "width": 1080,
+          "height": 1080,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V5-A3-C1_1x1.png",
+          "public_url": "https://storage.darkhorse.example/signed/V5-A3-C1_1x1.png?expires=7d"
+        },
+        {
+          "format": "4x5",
+          "width": 1080,
+          "height": 1350,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V5-A3-C1_4x5.png",
+          "public_url": "https://storage.darkhorse.example/signed/V5-A3-C1_4x5.png?expires=7d"
+        },
+        {
+          "format": "9x16",
+          "width": 1080,
+          "height": 1920,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V5-A3-C1_9x16.png",
+          "public_url": "https://storage.darkhorse.example/signed/V5-A3-C1_9x16.png?expires=7d"
+        }
+      ],
+      "attachment_filenames": [
+        "DH-BROX-20261211-NYKBOS-C0_Variation-C_4x5.jpg"
+      ]
+    }
+  ],
+  "deliverables_requested": [
+    "Ranking of Variations A, B and C, and the recommended winner",
+    "Score 0-10 per variation for: stop scrolling, share intent, comment intent, save intent, clarity (overall score if available)",
+    "Results by fan segment where available",
+    "Key findings per variation: strengths, weaknesses, representative fan verbatims",
+    "Overall conclusions and recommendations for future posts",
+    "Optional: the attached scores template (CSV) filled in",
+    "Reply in this email thread and keep the reference ID in the subject"
+  ],
+  "consolidation": {
+    "selection_rationale": "One variation per copy angle (A1, A2, A3) so each takes a different approach. For each angle, the visual concept with the highest internal pairing pre-score was chosen, with both visual concepts represented across the three.",
+    "must_include_preserved": true,
+    "source_variant_ids": [
+      "V1-A1-C1",
+      "V2-A1-C2",
+      "V3-A2-C1",
+      "V4-A2-C2",
+      "V5-A3-C1",
+      "V6-A3-C2"
+    ],
+    "excluded_variant_ids": [
+      "V2-A1-C2",
+      "V3-A2-C1",
+      "V6-A3-C2"
+    ],
+    "pre_scores": {
+      "V1-A1-C1": 8.0,
+      "V2-A1-C2": 7.1,
+      "V3-A2-C1": 7.4,
+      "V4-A2-C2": 7.6,
+      "V5-A3-C1": 8.3,
+      "V6-A3-C2": 6.5
+    }
+  }
+}

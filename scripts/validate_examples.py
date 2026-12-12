@@ -23,6 +23,8 @@ PAIRS = {
     "02_visual_brief.json": "02_visual_brief.schema.json",
     "03_copy_variants.json": "03_copy_variants.schema.json",
     "04_content_variants.json": "04_content_variants.schema.json",
+    "05_brox_request.json": "05_brox_request.schema.json",
+    "05_brox_report.json": "05_brox_report.schema.json",
     "05_judgment.json": "05_judgment.schema.json",
 }
 

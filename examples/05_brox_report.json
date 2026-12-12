@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261211_nyk-bos",
+  "game_id": "2026-12-11_NYK@BOS",
+  "timestamp": "2026-12-12T09:14:05Z",
+  "status": "ok",
+  "producer": "agent_05_judge",
+  "revision_cycle": 0,
+  "variant_ids": [
+    "V1-A1-C1",
+    "V4-A2-C2",
+    "V5-A3-C1"
+  ],
+  "report_id": "brox_rpt_20261211_nyk-bos_c0",
+  "workflow_ref_id": "DH-BROX-20261211-NYKBOS-C0",
+  "source_email": {
+    "message_id": "<brox-reply-message-id@brox.ai>",
+    "thread_id": "<provider-thread-id>",
+    "in_reply_to": "<DH-BROX-20261211-NYKBOS-C0.1733975342@darkhorse.agency>",
+    "from": "efe@brox.ai",
+    "subject": "Re: [DH-BROX-20261211-NYKBOS-C0] DarkHorse evaluation request: Knicks @ Celtics (Dec 11), 3 Instagram variations",
+    "received_at": "2026-12-12T09:12:40Z",
+    "matched_by": "thread",
+    "sender_verified": true,
+    "auth_results": {
+      "spf": "pass",
+      "dkim": "pass",
+      "dmarc": "pass"
+    },
+    "raw_body_path": "runs/run_20261211_nyk-bos/brox/DH-BROX-20261211-NYKBOS-C0/reply_body.txt"
+  },
+  "attachments": [
+    {
+      "filename": "DH-BROX-20261211-NYKBOS-C0_report.pdf",
+      "mime_type": "application/pdf",
+      "size_bytes": 842113,
+      "sha256": "c35b21d6ca39aa7cc3b79a705d989f1a6e88b99ab43988d74048799e3db926a3",
+      "storage_path": "runs/run_20261211_nyk-bos/brox/DH-BROX-20261211-NYKBOS-C0/attachments/DH-BROX-20261211-NYKBOS-C0_report.pdf",
+      "accepted": true,
+      "text_extracted": true
+    },
+    {
+      "filename": "DH-BROX-20261211-NYKBOS-C0_scores.csv",
+      "mime_type": "text/csv",
+      "size_bytes": 1290,
+      "sha256": "53bb9b0b38ac812554abeb88ea6d56760d07ec147a75e8761c4f57ecc298218f",
+      "storage_path": "runs/run_20261211_nyk-bos/brox/DH-BROX-20261211-NYKBOS-C0/attachments/DH-BROX-20261211-NYKBOS-C0_scores.csv",
+      "accepted": true,
+      "text_extracted": true
+    }
+  ],
+  "validation": {
+    "complete": true,
+    "checks": {
+      "matched_to_request": true,
+      "covers_all_variations": true,
+      "has_ranking_or_winner": true,
+      "has_findings_per_variation": true,
+      "has_metric_scores": true,
+      "has_recommendations": true
+    },
+    "missing": [],
+    "follow_ups_sent": 0
+  },
+  "findings": {
+    "recommended_label": "Variation C",
+    "ranking": [
+      "Variation C",
+      "Variation A",
+      "Variation B"
+    ],
+    "per_variation": [
+      {
+        "label": "Variation C",
+        "variant_id": "V5-A3-C1",
+        "overall_score": 8.12,
+        "first_choice_share": 0.52,
+        "metrics": {
+          "stop_scroll": 8.62,
+          "share_intent": 8.42,
+          "comment_intent": 8.72,
+          "save_intent": 6.52,
+          "clarity": 7.82
+        },
+        "segment_scores": {
+          "knicks_fans": 8.9,
+          "celtics_fans": 7.9,
+          "casual_fans": 8.0,
+          "stats_fantasy": 6.9,
+          "meme_culture": 8.4
+        },
+        "strengths": [
+          "Only variation the Celtics fans wanted to reply to",
+          "Meme format + cinematic moment read in under 2 seconds"
+        ],
+        "weaknesses": [
+          "Lower save intent than the stat-led variation"
+        ],
+        "verbatims": [
+          "[celtics_fans] Hate this. Commenting anyway. That's the point, right?",
+          "[meme_culture] The POV + the silhouette is perfect, I'd send this to my group chat",
+          "[casual_fans] Got the whole story in 2 seconds"
+        ]
+      },
+      {
+        "label": "Variation A",
+        "variant_id": "V1-A1-C1",
+        "overall_score": 7.36,
+        "first_choice_share": 0.33,
+        "metrics": {
+          "stop_scroll": 7.96,
+          "share_intent": 7.56,
+          "comment_intent": 7.16,
+          "save_intent": 6.36,
+          "clarity": 7.36
+        },
+        "segment_scores": {
+          "knicks_fans": 8.8,
+          "celtics_fans": 5.8,
+          "casual_fans": 7.6,
+          "stats_fantasy": 6.8,
+          "meme_culture": 7.3
+        },
+        "strengths": [
+          "Instantly readable, high-energy headline",
+          "Strongest repost intent among Knicks fans"
+        ],
+        "weaknesses": [
+          "Gives the losing fanbase no reason to engage"
+        ],
+        "verbatims": [
+          "[knicks_fans] GOODNIGHT BOSTON goes so hard, reposting",
+          "[celtics_fans] Scrolled past, nothing for me to say"
+        ]
+      },
+      {
+        "label": "Variation B",
+        "variant_id": "V4-A2-C2",
+        "overall_score": 6.16,
+        "first_choice_share": 0.15,
+        "metrics": {
+          "stop_scroll": 5.66,
+          "share_intent": 5.86,
+          "comment_intent": 5.76,
+          "save_intent": 7.36,
+          "clarity": 7.41
+        },
+        "segment_scores": {
+          "knicks_fans": 6.6,
+          "celtics_fans": 5.0,
+          "casual_fans": 5.7,
+          "stats_fantasy": 7.9,
+          "meme_culture": 5.9
+        },
+        "strengths": [
+          "Highest save intent",
+          "Stats/fantasy fans found it clever"
+        ],
+        "weaknesses": [
+          "Stat copy on a stat-heavy visual feels redundant",
+          "Too much reading for casual and meme fans"
+        ],
+        "verbatims": [
+          "[stats_fantasy] Receipt + stats is clever",
+          "[meme_culture] Too much reading, feels like a spreadsheet"
+        ]
+      }
+    ],
+    "conclusions": [
+      "Variation C is the clear winner: it is the only one that engages both fanbases.",
+      "The cinematic visual outperformed the typographic receipt.",
+      "Stat-led copy drives saves, not stop-scroll."
+    ],
+    "recommendations": [
+      "On rivalry games, keep one angle that invites the losing fanbase to comment.",
+      "Avoid pairing stat-heavy copy with stat-heavy visuals."
+    ],
+    "panel_reported": {
+      "size": 60,
+      "segments": [
+        {
+          "segment": "knicks_fans",
+          "count": 15
+        },
+        {
+          "segment": "celtics_fans",
+          "count": 12
+        },
+        {
+          "segment": "casual_fans",
+          "count": 12
+        },
+        {
+          "segment": "stats_fantasy",
+          "count": 9
+        },
+        {
+          "segment": "meme_culture",
+          "count": 12
+        }
+      ]
+    },
+    "methodology_notes": "60 NBA-fan digital twins, randomized order, 4:5 image + caption per variation."
+  },
+  "extraction": {
+    "method": "structured_attachment",
+    "confidence": 0.95,
+    "notes": "Scores from the CSV template; findings and verbatims from the PDF, cross-checked."
+  }
+}

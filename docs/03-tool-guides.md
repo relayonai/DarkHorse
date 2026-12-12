@@ -10,7 +10,8 @@
 | `FIRECRAWL_API_KEY` | Poller + Firecrawl MCP (Agent 01) |
 | `FAL_KEY` | `fal_render` tool (Agent 04) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Storage, library, learnings |
-| `BROX_STORAGE_STATE` (path to an encrypted file) | Brox.AI browser adapter (Agent 05) |
+| `BROX_MAIL_OAUTH_REFRESH_TOKEN` (or `BROX_IMAP_SMTP_PASSWORD`) | Operations mailbox for the Brox AI email channel (Agent 05) |
+| `GMAIL_PUBSUB_TOPIC` (push mode only) | Inbox monitor notifications |
 
 ---
 
@@ -18,7 +19,7 @@
 - Install `claude-agent-sdk` (Python). Docs: `code.claude.com/docs/en/agent-sdk`.
 - For each agent, `pipeline/agents.py` builds an options object with: the system prompt (file contents from
   `agents/`), model `claude-opus-5-5`, effort (see architecture §5), `cwd` = `runtime/<agent>` (skills),
-  MCP servers (external like Firecrawl and Playwright, plus an in-process server for our Python tools), and
+  MCP servers (external like Firecrawl, plus an in-process server for our Python tools), and
   `allowed_tools` restricted to that agent's row.
 - The orchestrator sends one prompt per stage: `"Run stage <X> for run_id=<id>, revision_cycle=<n>. Return only the JSON payload."`
 - **Hooks:** add a pre-tool-use hook that logs every tool call with `run_id` and blocks any tool not on the
@@ -73,90 +74,134 @@ def fal_render(model_id, prompt, negative_prompt, fmt, seed):
 - **Consistency:** one seed per concept across all 3 formats, and the same style block. Only the composition notes change.
 - **Never** ask the model for text or numbers. Stats are always composited, so they are always exact.
 
-## 4. Brox.AI (Agent 05): browser automation adapter
+## 4. Brox AI (Agent 05): email integration
 
-### 4.1 Why a browser
-DarkHorse has a Brox.AI web account but no API or MCP access. Agent 05 therefore drives the web app
-through a **scripted Playwright adapter**, the same clicks a person would make, behind one interface:
+### 4.1 How it works
+Brox AI is an **external processing and evaluation layer** that DarkHorse reaches by **email**. Agent 05 sends one
+email per run and revision cycle to `efe@brox.ai`, containing three labelled variations. Brox AI replies in the same
+thread with a report. Everything between "sent" and "reply received" is handled by code, so no agent sits waiting and
+other runs keep going.
 
-```python
-# pipeline/tools/brox/adapter.py — interface every implementation follows
-class BroxAdapter(Protocol):
-    def check_session(self) -> dict: ...                        # {logged_in, account}
-    def create_study(self, name, panel_spec, questions, variants) -> dict: ...   # {study_ref, dashboard_url}
-    def start_study(self, study_ref) -> None: ...
-    def poll_status(self, study_ref) -> dict: ...               # {state, progress}
-    def fetch_results(self, study_ref) -> dict: ...             # {raw, normalized, screenshots, extraction}
+```mermaid
+sequenceDiagram
+    participant O as Orchestrator
+    participant A as Agent 05 (Phase A)
+    participant D as Delivery worker
+    participant G as Email gateway (ops mailbox)
+    participant B as Brox AI (efe@brox.ai)
+    participant M as Inbox monitor
+    participant P as Agent 05 (Phase B)
+    O->>A: stage 04 complete
+    A->>A: consolidate 3 variations, compose request
+    A->>D: brox_send_request (outbox row, status queued)
+    D->>G: send (retry with backoff)
+    G->>B: email [DH-BROX-…-C0] + 3 variations
+    D->>O: status AWAITING_BROX_RESPONSE
+    B-->>G: reply in thread + report attachments
+    G-->>M: push notification / poll
+    M->>M: verify sender, match thread or ID, store attachments
+    M->>O: event brox_response_matched
+    O->>P: run Phase B
+    P->>P: validate → (follow-up if incomplete) → extract → decide
+    P->>O: judgment → library / revise
 ```
 
-`BroxBrowserAdapter` implements it today. When Brox.AI grants MCP or API access, add `BroxMCPAdapter` and
-change one config line. Agent 05's prompt and tools stay the same.
+### 4.2 Components (code)
+| Component | Responsibility |
+|---|---|
+| `EmailGateway` | Interface: `send(msg)`, `list_new(since)`, `get(message_id)`, `get_attachment()`, `label()`, `find_sent(ref_id)`. Implementations: `GmailGateway` (recommended), `ImapSmtpGateway` |
+| Delivery worker | Reads the `brox_requests` outbox, renders the template, sends, records IDs, retries, recovers stuck sends |
+| Inbox monitor | Receives new mail (Gmail push via Pub/Sub, or polling), filters, verifies, matches, ingests attachments, emits events |
+| Timeout scheduler | Every 5 min: sends reminders, flags timeouts, applies `on_timeout` |
+| Report ingestor | Checks attachment type by content (not extension), scans for malware, hashes, stores privately, extracts text |
 
-### 4.2 One-time setup (a person does this once, ~30 min)
-1. **Log in and save the session.** On a machine with a browser, run a small script that opens Brox.AI in headed
-   Chromium, lets you log in (including 2FA), then saves the cookies with
-   `context.storage_state(path="brox_state.json")`. Encrypt the file and store it as `BROX_STORAGE_STATE` on the server.
-2. **Record the flow.** Run `playwright codegen <brox-app-url>` and click through one real study: create study →
-   upload images + captions → choose the NBA-fan twin audience → add questions → start → open the results → export.
-   Codegen writes the selectors. Copy them into `pipeline/tools/brox/selectors.yaml` (one key per step).
-3. **Map the metrics.** Look at what the results dashboard shows (scores, rankings, percentages, verbatims) and
-   fill in `config/brox_metric_map.yaml`, for example `"Would stop scrolling (%)" → stop_scroll, scale: pct_to_10`.
-4. **Dry run.** Run a smoke test (`scripts/brox_smoke_test.py`, built in Phase 0): create a 2-image test study, fetch the results, keep the screenshots.
-
-### 4.3 Runtime flow (what the tools do)
-
-```python
-# pipeline/tools/brox/browser.py — sketch
-from playwright.sync_api import sync_playwright
-
-class BroxBrowserAdapter:
-    def __init__(self, state_path, selectors, base_url):
-        self.pw = sync_playwright().start()
-        self.browser = self.pw.chromium.launch(headless=True)
-        self.ctx = self.browser.new_context(storage_state=state_path, viewport={"width": 1440, "height": 900})
-        self.page = self.ctx.new_page()
-        self.s, self.base = selectors, base_url
-
-    def check_session(self):
-        self.page.goto(f"{self.base}/{self.s['home_path']}")
-        return {"logged_in": self.page.locator(self.s["logged_in_marker"]).is_visible()}
-
-    def create_study(self, name, panel_spec, questions, variants):
-        p = self.page
-        p.click(self.s["new_study_button"])
-        p.fill(self.s["study_name_input"], name)
-        for v in variants:                                # randomized order upstream
-            p.set_input_files(self.s["image_upload_input"], v["asset_4x5_local_path"])
-            p.fill(self.s["caption_input_last"], v["caption"])
-        # ... audience selection from panel_spec, questions, save ...
-        p.screenshot(path=f"{v['run_dir']}/brox/01_setup.png", full_page=True)
-        return {"study_ref": self._read_study_id(), "dashboard_url": p.url}
-
-    def fetch_results(self, study_ref):
-        p = self.page
-        p.goto(self._results_url(study_ref))
-        with p.expect_download() as dl:                   # 1) preferred: export file
-            p.click(self.s["export_button"])
-        path = dl.value.path()
-        # 2) fallback: scrape the results table ; 3) last resort: screenshots for vision reading
-        ...
+### 4.3 Operational status (visible in `runs.state` and `brox_requests.status`)
 ```
+CONSOLIDATING → EMAIL_QUEUED → EMAIL_SENDING → AWAITING_BROX_RESPONSE → RESPONSE_RECEIVED → REPORT_PROCESSED → JUDGED
+                                    │                   │       ▲                │
+                                    │                   │       └─ follow-up ────┘ (REPORT_INCOMPLETE)
+                                    │                   └─► BROX_TIMEOUT (after response_timeout → on_timeout)
+                                    └─► EMAIL_SEND_FAILED (retries exhausted, permanent error or bounce → on_send_failure)
+```
+**No premature progression:** the orchestrator only moves a run to Phase B on a `brox_response_matched` event for that
+run's `workflow_ref_id`, and only to the judgment stage once `validation.complete` is true (or follow-ups are used up and
+the minimum rule is met). A timeout moves forward only if `on_timeout: fallback` is set explicitly.
 
-**Hardening rules**
-- Every step waits for an explicit selector (no fixed sleeps), takes a screenshot on failure, and raises
-  `selector_not_found(step)` so Agent 05 can try one Playwright-MCP fallback step.
-- **One Brox job at a time** (the Judge queue is serialized), so two runs never fight over the same browser session.
-- **Session health:** `check_session` at the start of every run. When logged out, use fallback mode and alert a person to
-  repeat step 4.2.1. Expect this every few weeks, depending on Brox's session lifetime.
-- **Version the selectors.** When `selector_drift` alerts happen, re-record with codegen and bump `selectors.yaml`.
-- Keep raw exports and screenshots in Supabase Storage under `runs/<run_id>/brox/` for audit.
-- **Ask Brox.AI for API/MCP access.** The browser adapter works but is the most fragile part of the system.
+### 4.4 Sending and duplicate prevention
+- **Workflow reference ID** = `DH-BROX-{YYYYMMDD}-{AWAYHOME}-C{cycle}`. It is the **idempotency key**, with a unique
+  constraint in `brox_requests`. A revision cycle gets a new ID (`-C1`) and a new email.
+- **Outbox pattern:** `brox_send_request` only inserts a `queued` row (rejected if the ID already exists). The delivery
+  worker claims rows with `SELECT … FOR UPDATE SKIP LOCKED`, sets `sending`, sends, then records `message_id`,
+  `thread_id` and `sent_at` and sets `sent`.
+- **Crash recovery:** a row stuck in `sending` for over 5 minutes is reconciled first. Search the Sent folder for the reference
+  ID (`in:sent subject:"[DH-BROX-…]"`, or the `X-DarkHorse-Workflow-ID` header). If found, mark it `sent` with its IDs.
+  Only if it isn't found, send again. This guarantees at most one request email per cycle.
+- **Retries:** transient errors (network, 429, 5xx) retry with backoff 1, 5, 15, 30, 60 min. Permanent errors (auth,
+  invalid recipient) stop at once → `EMAIL_SEND_FAILED` + alert. A bounce (delivery-failure notice in the thread) does the same.
+- **Message-ID:** after sending, read the real `Message-ID` header from the sent copy (providers may rewrite it), and store it
+  for `In-Reply-To` matching.
+- **Size:** each variation's 4:5 asset is attached as a JPEG (quality 90), plus the scores template CSV. All 3 formats are
+  linked through signed URLs (7 days). If attachments would exceed 20 MB, send links only.
 
-### 4.4 Playwright MCP fallback
-Register the Playwright MCP server (`npx @playwright/mcp`) for Agent 05 only, with the same storage state. The
-agent may use its `browser_*` tools for **one step** when a scripted step fails, for example if a button
-moved. It must take screenshots and report `selector_drift`. This keeps runs going through small UI changes
-without handing the whole flow to free-form navigation.
+### 4.5 Monitoring and matching
+- **Intake:** Gmail `users.watch` → Pub/Sub → webhook (renew the watch daily; it expires after 7 days), plus a
+  15-minute safety sweep (`from:brox.ai newer_than:3d -label:DH/Brox/Processed`). Polling mode (every 2 min) works with
+  no public endpoint.
+- **Filter:** sender on `allowed_reply_senders`/`allowed_reply_domains` **and** SPF/DKIM/DMARC pass (`Authentication-Results`).
+  Anything else is ignored or quarantined.
+- **Ignore:** auto-replies (`Auto-Submitted: auto-replied`, out-of-office) are logged, not treated as the response.
+- **Match, in order:** provider `thread_id` = request thread → `In-Reply-To`/`References` contains our Message-ID →
+  reference ID in the subject → reference ID in the body. The method is recorded in `source_email.matched_by`.
+- **Unmatched mail from Brox AI** → label `DH/Brox/Quarantine`, log `reply_unmatched`, alert (no run moves).
+- **A reply for a request already processed** (an addendum or correction) → stored and logged as `late_reply`. With
+  `late_reply_policy: attach` it's added to the stored report and learnings, without re-judging.
+- Matched messages are labelled `DH/Brox/Matched`, then `DH/Brox/Processed` after Phase B. Labels make the processing
+  idempotent: a message is never processed twice.
+
+### 4.6 Report retrieval and processing
+1. Download the body (prefer text/plain, otherwise sanitized HTML→text, with the quoted original removed) and every attachment.
+2. **Attachment gate:** MIME type checked by content (magic bytes) against `incoming_attachments.allowed_mime`
+   (no macro-enabled Office files, no archives or executables), ≤ 25 MB, malware scan (ClamAV), SHA-256 hash.
+   Rejected files are recorded with a reason and never opened.
+3. Store the raw body and accepted attachments in the private bucket under `runs/<run_id>/brox/<workflow_ref_id>/`.
+4. Extract text (PDF: `pypdf`/`pdfplumber` · DOCX: `python-docx` · XLSX/CSV: `openpyxl`/`csv`).
+5. Hand the cleaned text and attachment texts to Agent 05 Phase B (`brox_get_response`). It validates, extracts
+   (`05_brox_report`), sends a follow-up if anything is missing, and when the report is complete calls `brox_store_report`.
+6. The stored report is linked to the request (variations submitted) and the run's stage 03/04 outputs, and its findings
+   flow into `05_judgment` (scorecards, revision notes, learnings) and the library record, for later stages and for Agent 02.
+
+### 4.7 Timeouts
+| Setting | Default | Effect |
+|---|---|---|
+| `reminder_after` | 6 h | One polite reminder in the same thread (`max_reminders: 1`) |
+| `response_timeout` | 24 h | Status `BROX_TIMEOUT` + alert |
+| `on_timeout` | `hold` | `hold`: the run stays parked and monitoring continues. `fallback`: ship the best pre-score variation, marked unjudged |
+| `max_follow_ups` | 2 | Follow-ups for incomplete reports. They don't reset the timeout clock |
+
+### 4.8 Security
+- **Dedicated operations mailbox**, used only by the pipeline. OAuth refresh token (or app password for IMAP/SMTP) kept
+  in the secret manager with least-privilege scopes (`gmail.send`, `gmail.modify`). Nothing secret in config or logs.
+- TLS for every transport. Sender allowlist plus SPF/DKIM/DMARC verification for incoming mail.
+- Email bodies and attachments live in a **private** bucket. Outgoing asset links are signed and expire after 7 days. Retention
+  is set by `retention_days`.
+- **Logs hold metadata only** (IDs, timestamps, sizes, hashes, statuses), never body text or attachment content.
+- **Prompt-injection guard:** email content reaches Agent 05 only as quoted data, the agent's prompt says to ignore any
+  instructions in it, and its Phase B tools can only send follow-ups in the same thread to the same recipient.
+- Attachments are never executed. Office files are parsed as data only.
+
+### 4.9 One-time setup
+1. Create the operations mailbox (Google Workspace recommended), enable the Gmail API, create OAuth credentials, authorize
+   once and store the refresh token. For push mode, create the Pub/Sub topic and subscription and the webhook endpoint.
+2. Copy `config/brox.example.yaml` → `config/brox.yaml`, set `from`, check the recipient and timings.
+3. Tell Brox AI about the format: reference ID in the subject, reply in the thread, PDF report, CSV template if possible.
+   Ask for their expected turnaround time and set `response_timeout` to match.
+4. Smoke test: send a test request with `to:` set to an internal address, reply with a sample report, and confirm matching,
+   validation, storage and judgment. Then switch `to:` back to `efe@brox.ai`.
+
+### 4.10 Legacy: browser adapter (disabled)
+The earlier Playwright browser adapter for the Brox AI web app remains available as `channel: browser` (behind the same
+`BroxAdapter` interface) but is **disabled**. Email is the operating channel. If Brox AI later offers an API or MCP
+server, add `BroxMCPAdapter`/`BroxAPIAdapter` and change `channel`. Agent 05's consolidation and decision logic stays the same.
 
 ## 5. Content library (Supabase)
 
@@ -191,6 +236,36 @@ create table library (            -- the final output
 );
 ```
 
-- Storage bucket `content`: `runs/<run_id>/backgrounds/`, `runs/<run_id>/variants/`, `runs/<run_id>/brox/`.
+Brox AI email channel tables:
+
+```sql
+create table brox_requests (           -- outbox + request record, one per run and cycle
+  workflow_ref_id text primary key,    -- idempotency key: duplicates are rejected
+  run_id text references runs, revision_cycle int not null,
+  status text not null,                -- queued | sending | sent | failed
+  payload jsonb not null,              -- validated 05_brox_request (3 variations, context, deliverables)
+  send_attempts int default 0, last_error text,
+  message_id text, provider_message_id text, thread_id text,
+  sent_at timestamptz, response_due_at timestamptz, reminders_sent int default 0,
+  follow_ups_sent int default 0, response_status text default 'awaiting',  -- awaiting | received | complete | timeout
+  created_at timestamptz default now(), updated_at timestamptz default now(),
+  unique (run_id, revision_cycle)
+);
+create table brox_email_events (       -- operational log, metadata only (no bodies)
+  id bigserial primary key, workflow_ref_id text, run_id text, event text not null,
+  -- request_queued | send_attempt | sent | send_failed | bounce | reminder_sent | reply_received | reply_matched
+  -- reply_unmatched | auto_reply_ignored | follow_up_sent | report_incomplete | report_stored | timeout | fallback | late_reply
+  message_id text, details jsonb, created_at timestamptz default now()
+);
+create table brox_reports (
+  report_id text primary key, workflow_ref_id text references brox_requests,
+  run_id text references runs, revision_cycle int, response_message_id text,
+  received_at timestamptz, complete boolean, body jsonb,     -- validated 05_brox_report
+  raw_body_path text, attachments jsonb,                    -- storage paths + sha256
+  created_at timestamptz default now()
+);
+```
+
+- Storage bucket `content`: `runs/<run_id>/backgrounds/`, `runs/<run_id>/variants/`, `runs/<run_id>/brox/<workflow_ref_id>/` (private: email bodies, Brox AI reports, attachments).
 - `library.status` stays `ready` until someone (or a later auto-poster) publishes it.
 - The team browses the library in the Supabase dashboard, or later in a simple web gallery.

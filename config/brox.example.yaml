@@ -1,0 +1,54 @@
+# Agent 05 / Brox AI integration settings. Copy to config/brox.yaml.
+# Secrets (OAuth tokens, SMTP/IMAP passwords) are NOT stored here. Use the secret manager / env vars.
+
+channel: email            # email (current) | browser (legacy, disabled) | mcp | api (future)
+
+email:
+  provider: gmail_api     # gmail_api (recommended) | imap_smtp
+  from: "<darkhorse-ops-mailbox>"        # dedicated operations mailbox, used only by the pipeline
+  to: "efe@brox.ai"
+  cc: []
+  subject_prefix_format: "[{workflow_ref_id}]"
+  custom_header: "X-DarkHorse-Workflow-ID"
+
+  # --- outgoing ---
+  attachments:
+    format: jpg           # 4:5 asset of each variation, converted to JPEG to keep the email small
+    jpeg_quality: 90
+    include_scores_template_csv: true
+    max_total_mb: 20      # if exceeded, attach nothing and rely on signed links
+  signed_link_ttl: 7d     # links to all 3 formats per variation
+  send_retry:
+    max_attempts: 5
+    backoff_seconds: [60, 300, 900, 1800, 3600]
+
+  # --- incoming / monitoring ---
+  monitor:
+    mode: push            # push (Gmail watch -> Pub/Sub) | poll
+    poll_interval_seconds: 120   # used in poll mode, and as a safety sweep in push mode (every 15 min)
+    processing_labels:
+      pending: "DH/Brox/Awaiting"
+      matched: "DH/Brox/Matched"
+      processed: "DH/Brox/Processed"
+      quarantine: "DH/Brox/Quarantine"
+  allowed_reply_senders: ["efe@brox.ai"]
+  allowed_reply_domains: ["brox.ai"]
+  require_sender_auth_pass: true   # SPF/DKIM/DMARC must pass
+  incoming_attachments:
+    allowed_mime: [application/pdf, text/csv, application/json, text/plain,
+                   application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+                   application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+                   image/png, image/jpeg]
+    max_file_mb: 25
+    malware_scan: true
+
+  # --- timing ---
+  reminder_after: 6h
+  max_reminders: 1
+  response_timeout: 24h
+  on_timeout: hold          # hold (park run + alert, wait for reply) | fallback (ship best pre-score variation)
+  on_send_failure: hold     # hold | fallback
+  max_follow_ups: 2         # follow-ups for incomplete reports
+  late_reply_policy: attach # attach a reply that arrives after a fallback as evidence + learnings
+
+  retention_days: 365       # email bodies and attachments in private storage

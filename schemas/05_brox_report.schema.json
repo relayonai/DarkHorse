@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darkhorse.agency/schemas/05_brox_report.schema.json",
+  "title": "Agent 05 internal: Brox AI response report (retrieved, validated, structured)",
+  "allOf": [{ "$ref": "common.schema.json#/$defs/envelope" }],
+  "type": "object",
+  "required": ["report_id", "workflow_ref_id", "source_email", "attachments", "validation", "findings", "extraction"],
+  "properties": {
+    "report_id": { "type": "string" },
+    "workflow_ref_id": { "type": "string", "pattern": "^DH-BROX-[0-9]{8}-[A-Z0-9-]+-C[0-9]+$" },
+    "source_email": {
+      "type": "object",
+      "required": ["message_id", "from", "received_at", "matched_by", "sender_verified"],
+      "properties": {
+        "message_id": { "type": "string" },
+        "thread_id": { "type": "string" },
+        "in_reply_to": { "type": "string" },
+        "from": { "type": "string" },
+        "subject": { "type": "string" },
+        "received_at": { "type": "string", "format": "date-time" },
+        "matched_by": { "enum": ["thread", "in_reply_to", "reference_id_subject", "reference_id_body"] },
+        "sender_verified": { "type": "boolean", "description": "Sender on allowlist AND SPF/DKIM/DMARC pass" },
+        "auth_results": {
+          "type": "object",
+          "properties": {
+            "spf": { "type": "string" },
+            "dkim": { "type": "string" },
+            "dmarc": { "type": "string" }
+          }
+        },
+        "raw_body_path": { "type": "string" }
+      }
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["filename", "mime_type", "size_bytes", "sha256", "storage_path", "accepted"],
+        "properties": {
+          "filename": { "type": "string" },
+          "mime_type": { "type": "string" },
+          "size_bytes": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "storage_path": { "type": "string" },
+          "accepted": { "type": "boolean" },
+          "rejection_reason": { "type": "string" },
+          "text_extracted": { "type": "boolean" }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": ["complete", "checks", "missing", "follow_ups_sent"],
+      "properties": {
+        "complete": { "type": "boolean" },
+        "checks": {
+          "type": "object",
+          "required": ["matched_to_request", "covers_all_variations", "has_ranking_or_winner", "has_findings_per_variation"],
+          "properties": {
+            "matched_to_request": { "type": "boolean" },
+            "covers_all_variations": { "type": "boolean" },
+            "has_ranking_or_winner": { "type": "boolean" },
+            "has_findings_per_variation": { "type": "boolean" },
+            "has_metric_scores": { "type": "boolean" },
+            "has_recommendations": { "type": "boolean" }
+          }
+        },
+        "missing": { "type": "array", "items": { "type": "string" } },
+        "follow_ups_sent": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findings": {
+      "type": "object",
+      "required": ["ranking", "per_variation"],
+      "properties": {
+        "recommended_label": { "enum": ["Variation A", "Variation B", "Variation C", null] },
+        "ranking": {
+          "type": "array",
+          "items": { "enum": ["Variation A", "Variation B", "Variation C"] }
+        },
+        "per_variation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "variant_id"],
+            "properties": {
+              "label": { "enum": ["Variation A", "Variation B", "Variation C"] },
+              "variant_id": { "type": "string" },
+              "overall_score": { "type": "number", "minimum": 0, "maximum": 10 },
+              "first_choice_share": { "type": "number", "minimum": 0, "maximum": 1 },
+              "metrics": {
+                "type": "object",
+                "properties": {
+                  "stop_scroll": { "type": "number" },
+                  "share_intent": { "type": "number" },
+                  "comment_intent": { "type": "number" },
+                  "save_intent": { "type": "number" },
+                  "clarity": { "type": "number" }
+                }
+              },
+              "segment_scores": { "type": "object", "additionalProperties": { "type": "number" } },
+              "strengths": { "type": "array", "items": { "type": "string" } },
+              "weaknesses": { "type": "array", "items": { "type": "string" } },
+              "verbatims": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "conclusions": { "type": "array", "items": { "type": "string" } },
+        "recommendations": { "type": "array", "items": { "type": "string" } },
+        "panel_reported": {
+          "type": "object",
+          "properties": {
+            "size": { "type": "integer" },
+            "segments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": { "segment": { "type": "string" }, "count": { "type": "integer" } }
+              }
+            }
+          }
+        },
+        "methodology_notes": { "type": "string" }
+      }
+    },
+    "extraction": {
+      "type": "object",
+      "required": ["method", "confidence"],
+      "properties": {
+        "method": { "enum": ["structured_attachment", "document_text", "email_body", "vision"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}
