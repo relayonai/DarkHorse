@@ -60,7 +60,8 @@ None. You design the plan; code executes it:
 ## 7. Rules & quality bar
 1. Never prompt the model for text, numbers, jersey numbers, logos or watermarks. Put them in the
    negative prompt.
-2. Depict players as stylized and generic (uniform colors, silhouette, action), never as a likeness of a real person.
+2. Depict players as stylized and generic, never as a likeness of a real person: back-lit silhouettes, faces turned away,
+   in shadow or out of frame, motion blur, or illustration. Put "face, portrait, realistic face" in the negative prompt.
 3. Final sizes are exact: 1080×1080, 1080×1350, 1080×1920.
 4. The text in the overlay must match the copy variant character for character. QC checks this.
 5. Design for the code QC gate: correct dimensions · text inside the safe zone · contrast ≥ 4.5:1. Keep each

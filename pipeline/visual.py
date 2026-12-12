@@ -44,8 +44,10 @@ class FalRenderer:
                                 "seed": seed, "num_images": 1}
         if negative_prompt:
             args["negative_prompt"] = negative_prompt
+        ids: list[str] = []
         try:
-            result = fal_client.subscribe(model_id, arguments=args, client_timeout=self.timeout)
+            result = fal_client.subscribe(model_id, arguments=args, client_timeout=self.timeout,
+                                          on_enqueue=ids.append)
         except fal_client.FalClientHTTPError as exc:
             raise RenderError(f"fal http {exc.status_code}", transient=exc.status_code in (408, 429) or exc.status_code >= 500) from exc
         except fal_client.FalClientTimeoutError as exc:
@@ -55,7 +57,7 @@ class FalRenderer:
         except (KeyError, IndexError, TypeError) as exc:
             raise RenderError("fal returned no image", transient=True) from exc
         with urllib.request.urlopen(url, timeout=60) as resp:
-            return resp.read(), result.get("request_id") if isinstance(result, dict) else None
+            return resp.read(), (ids[0] if ids else None)
 
 
 class FakeRenderer:
