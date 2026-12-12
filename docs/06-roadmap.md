@@ -1,12 +1,18 @@
 # 06 · Roadmap: MVP to Production
 
-## Phase 0: Foundations (week 1)
+## Phase 0: Foundations (week 1), code done, setup pending
 - Accounts and keys: Anthropic, Firecrawl, Fal.ai, Supabase.
 - **Brox AI email channel** (`docs/03-tool-guides.md` §4.9): operations mailbox + Gmail API OAuth (or IMAP/SMTP), `config/brox.yaml`,
   agree the reply format and expected turnaround with Brox AI (efe@brox.ai), run the internal smoke test (send → sample reply →
   match → validate → store).
 - Supabase project: run the DDL, create the `content` bucket.
 - Config files: `teams.yaml` (30 teams, hex colors, fanbase segment names), `sources.yaml`, `fal_models.yaml`, `panel.yaml`.
+- **Built and tested** (54 tests on SQLite and Postgres 16, offline smoke test, CI): database schema + generated Supabase
+  migration, schema validation, blob storage (local/Supabase), Brox AI email channel (outbox with duplicate prevention and
+  crash reconciliation, Gmail gateway, inbox monitor with 4-step matching and sender verification, attachment gate,
+  reminders/timeouts, follow-ups, report storage, Agent 05 tool functions), background worker, Gmail authorization script.
+- **Still to do (needs accounts):** operations mailbox + OAuth token, Supabase project + migration, ClamAV, live smoke test,
+  agree reply format and turnaround with Brox AI. Not yet built: IMAP/SMTP gateway, Gmail push notifications (polling works).
 - **Exit:** a test request email goes out once (duplicate send blocked), a sample reply is matched by thread and by reference ID,
   and the report is validated, stored and turned into a judgment.
 

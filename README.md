@@ -30,6 +30,61 @@ meme/culture-heavy brand voice.
 | 6 | Worked example (raw data → 6 variants → 3 variations emailed → Brox AI report → library) | [`docs/05-worked-example.md`](docs/05-worked-example.md) · [`examples/`](examples/) |
 | 7 | Roadmap, risks, open questions | [`docs/06-roadmap.md`](docs/06-roadmap.md) |
 
+## Code (Phase 0: Brox AI email channel)
+
+```
+pipeline/
+├── db.py, state.py, contracts.py, config.py, storage.py   # schema, run states + event log, validation, config, blobs
+└── brox/
+    ├── outbox.py       # idempotent request outbox: send, retry, crash reconciliation
+    ├── monitor.py      # inbox monitor: verify sender, match reply, ingest attachments, bounces, auto-replies
+    ├── timeouts.py     # reminders and response timeouts (on_timeout: hold | fallback)
+    ├── attachments.py  # type check by content, size, malware scan (ClamAV), hashing, text extraction
+    ├── tools.py        # Agent 05's tools: request status/send, get response, follow-up, store report
+    ├── render.py       # request / reminder / follow-up emails from templates/
+    ├── gmail_gateway.py, fake_gateway.py, gateway.py, mime.py
+    └── service.py      # wiring + background worker
+supabase/migrations/0001_init.sql   # generated from pipeline/db.py
+```
+
+### Develop
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+```
+
+```bash
+pip install -e ".[dev,gmail,postgres]"
+```
+
+```bash
+pytest
+```
+
+```bash
+python scripts/brox_smoke_test.py
+```
+
+Run the tests on Postgres as well (CI does both):
+
+```bash
+TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/dh_test pytest
+```
+
+### Run the worker (delivery, inbox monitor, timeouts)
+
+```bash
+cp config/brox.example.yaml config/brox.yaml
+```
+
+```bash
+python scripts/gmail_authorize.py --client-secret client_secret.json --token secrets/gmail_token.json
+```
+
+```bash
+GMAIL_TOKEN_FILE=secrets/gmail_token.json DATABASE_URL=postgresql+psycopg://... python -m pipeline.brox.service --interval 60
+```
+
 Validate the example payloads against the schemas:
 
 ```bash

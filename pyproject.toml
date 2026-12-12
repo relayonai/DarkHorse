@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "darkhorse-pipeline"
+version = "0.1.0"
+description = "DarkHorse Agency: autonomous multi-agent NBA content engine"
+requires-python = ">=3.11"
+dependencies = [
+  "pyyaml>=6",
+  "jinja2>=3.1",
+  "jsonschema>=4.21",
+  "referencing>=0.35",
+  "sqlalchemy>=2.0",
+  "filetype>=1.2",
+  "pypdf>=4",
+  "python-docx>=1.1",
+  "openpyxl>=3.1",
+  "pillow>=10",
+]
+
+[project.optional-dependencies]
+gmail = ["google-api-python-client>=2.100", "google-auth>=2.20", "google-auth-oauthlib>=1.2"]
+postgres = ["psycopg[binary]>=3.1"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["pipeline*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

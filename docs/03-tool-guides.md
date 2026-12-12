@@ -205,67 +205,24 @@ server, add `BroxMCPAdapter`/`BroxAPIAdapter` and change `channel`. Agent 05's c
 
 ## 5. Content library (Supabase)
 
-```sql
-create table runs (
-  run_id text primary key, game_id text not null, state text not null,
-  revision_cycle int default 0, trigger jsonb, created_at timestamptz default now(),
-  updated_at timestamptz default now(), cost jsonb, errors jsonb
-);
-create table payloads (            -- every handoff, validated
-  run_id text references runs, stage text, revision_cycle int, body jsonb,
-  created_at timestamptz default now(), primary key (run_id, stage, revision_cycle)
-);
-create table variants (
-  variant_id text, run_id text references runs, revision_cycle int,
-  copy jsonb, concept_id text, assets jsonb, qc jsonb, primary key (run_id, variant_id, revision_cycle)
-);
-create table judgments (
-  run_id text references runs, revision_cycle int, decision jsonb, scorecards jsonb,
-  brox_session jsonb, primary key (run_id, revision_cycle)
-);
-create table learnings (
-  id bigserial primary key, pattern text, dimension text, outcome text, evidence text,
-  confidence numeric, storyline_type text, times_confirmed int default 1,
-  first_seen timestamptz default now(), last_seen timestamptz default now()
-);
-create table library (            -- the final output
-  record_id text primary key, run_id text references runs, game_id text, variant_id text,
-  hook text, caption text, hashtags text[], asset_1x1 text, asset_4x5 text, asset_9x16 text,
-  weighted_score numeric, judged_by text, status text default 'ready',  -- ready | posted | archived
-  created_at timestamptz default now()
-);
-```
+The database schema is defined once in `pipeline/db.py` and generated into
+`supabase/migrations/0001_init.sql` (`python scripts/generate_schema_sql.py`; CI fails if it is out of date).
+Apply that migration to the Supabase project. Tables:
 
-Brox AI email channel tables:
+| Table | Holds |
+|---|---|
+| `runs` | One row per triggered game moment: state, revision cycle, trigger, cost, errors |
+| `payloads` | Every validated handoff payload, by run, stage and cycle |
+| `variants` | Variants per run and cycle: copy, concept, assets, QC |
+| `judgments` | Agent 05's decision and scorecards per cycle |
+| `learnings` | Reusable patterns with confidence, confirmed over time |
+| `library` | **The final output**: the winning post (hook, caption, hashtags, 3 assets, score), `status` ready / posted / archived |
+| `brox_requests` | Request outbox, one per run and cycle. The workflow reference ID is the primary key (no duplicate emails) |
+| `brox_responses` | Every matched Brox AI reply: sender verification, match method, stored body and attachment records |
+| `brox_reports` | The validated, structured report (`05_brox_report`) linked to its request |
+| `brox_email_events` | The operational log, metadata only |
 
-```sql
-create table brox_requests (           -- outbox + request record, one per run and cycle
-  workflow_ref_id text primary key,    -- idempotency key: duplicates are rejected
-  run_id text references runs, revision_cycle int not null,
-  status text not null,                -- queued | sending | sent | failed
-  payload jsonb not null,              -- validated 05_brox_request (3 variations, context, deliverables)
-  send_attempts int default 0, last_error text,
-  message_id text, provider_message_id text, thread_id text,
-  sent_at timestamptz, response_due_at timestamptz, reminders_sent int default 0,
-  follow_ups_sent int default 0, response_status text default 'awaiting',  -- awaiting | received | complete | timeout
-  created_at timestamptz default now(), updated_at timestamptz default now(),
-  unique (run_id, revision_cycle)
-);
-create table brox_email_events (       -- operational log, metadata only (no bodies)
-  id bigserial primary key, workflow_ref_id text, run_id text, event text not null,
-  -- request_queued | send_attempt | sent | send_failed | bounce | reminder_sent | reply_received | reply_matched
-  -- reply_unmatched | auto_reply_ignored | follow_up_sent | report_incomplete | report_stored | timeout | fallback | late_reply
-  message_id text, details jsonb, created_at timestamptz default now()
-);
-create table brox_reports (
-  report_id text primary key, workflow_ref_id text references brox_requests,
-  run_id text references runs, revision_cycle int, response_message_id text,
-  received_at timestamptz, complete boolean, body jsonb,     -- validated 05_brox_report
-  raw_body_path text, attachments jsonb,                    -- storage paths + sha256
-  created_at timestamptz default now()
-);
-```
-
-- Storage bucket `content`: `runs/<run_id>/backgrounds/`, `runs/<run_id>/variants/`, `runs/<run_id>/brox/<workflow_ref_id>/` (private: email bodies, Brox AI reports, attachments).
+- Storage bucket `content` (public access **off**): `runs/<run_id>/backgrounds/`, `runs/<run_id>/variants/`,
+  `runs/<run_id>/brox/<workflow_ref_id>/<message>/` (email bodies, attachments, extracted text), `quarantine/`.
 - `library.status` stays `ready` until someone (or a later auto-poster) publishes it.
 - The team browses the library in the Supabase dashboard, or later in a simple web gallery.
