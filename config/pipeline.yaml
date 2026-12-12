@@ -8,7 +8,10 @@ judging:
   threshold: 7.0         # minimum Brox AI score for a winner
   max_revisions: 2       # revision cycles before the best-so-far ships
 
-agents:                  # one Claude Agent SDK query per agent
+agents:
+  # provider: "claude" (Claude Agent SDK, needs ANTHROPIC_API_KEY) or "open_model" (any OpenAI-compatible
+  # server, e.g. vLLM on Modal: set LLM_BASE_URL and LLM_API_KEY; see docs/07-open-models.md)
+  provider: claude
   model: claude-opus-5-5
   max_turns: 30
   output_retries: 1      # re-prompts with the validation errors before a stage fails
@@ -18,6 +21,14 @@ agents:                  # one Claude Agent SDK query per agent
     voice: high
     designer: medium
     judge: medium
+
+open_model:               # used when agents.provider is open_model
+  model: darkhorse        # the --served-model-name in deploy/modal_llm.py
+  temperature: 0.4
+  max_tokens: 8192
+  max_tool_rounds: 8
+  extra_body:             # Qwen3: answer directly, no <think> blocks
+    chat_template_kwargs: {enable_thinking: false}
 
 formats:
   "1x1": [1080, 1080]

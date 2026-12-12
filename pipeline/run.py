@@ -31,13 +31,30 @@ from .visual import FalRenderer
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def make_runner(pcfg):
+    """Claude (Agent SDK) or an open-source model on any OpenAI-compatible server (e.g. vLLM on Modal)."""
+    import os
+
+    if pcfg.agents.provider == "open_model":
+        from .agents.openai_runner import OpenAICompatRunner
+        from .agents.web_tools import FirecrawlWebTools
+
+        om = pcfg.open_model
+        base = os.environ.get("LLM_BASE_URL")
+        if not base:
+            raise SystemExit("agents.provider is open_model: set LLM_BASE_URL (e.g. https://<workspace>--darkhorse-llm-serve.modal.run/v1)")
+        return OpenAICompatRunner(base, os.environ.get("LLM_API_KEY", ""), om.model, web=FirecrawlWebTools(),
+                                  max_tool_rounds=om.max_tool_rounds, temperature=om.temperature,
+                                  max_tokens=om.max_tokens, extra_body=om.extra_body)
+    return ClaudeAgentRunner(pcfg.agents)
+
+
 def build_live() -> tuple[Orchestrator, object]:
     pcfg = load_pipeline_config(ROOT / "config" / "pipeline.yaml")
     holder: dict = {}
     brox = build_from_env(on_matched=lambda ref, rid: holder["o"].on_brox_matched(ref, rid),
                           on_timeout=lambda ref, policy: holder["o"].on_timeout(ref, policy))
-    stages = Stages(pcfg, ClaudeAgentRunner(pcfg.agents), brox.blobs, FalRenderer(pcfg.fal_timeout_seconds),
-                    brox, brox.engine)
+    stages = Stages(pcfg, make_runner(pcfg), brox.blobs, FalRenderer(pcfg.fal_timeout_seconds), brox, brox.engine)
     holder["o"] = Orchestrator(brox.engine, stages)
     return holder["o"], brox
 

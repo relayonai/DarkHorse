@@ -29,6 +29,7 @@ meme/culture-heavy brand voice.
 | 5 | JSON schemas for every handoff | [`docs/04-data-contracts.md`](docs/04-data-contracts.md) · [`schemas/`](schemas/) |
 | 6 | Worked example (raw data → 6 variants → 3 variations emailed → Brox AI report → library) | [`docs/05-worked-example.md`](docs/05-worked-example.md) · [`examples/`](examples/) |
 | 7 | Roadmap, risks, open questions | [`docs/06-roadmap.md`](docs/06-roadmap.md) |
+| 8 | Run the agents on open-source models (Modal) instead of Claude | [`docs/07-open-models.md`](docs/07-open-models.md) |
 
 ## Code (Phase 0: Brox AI email channel · Phase 1: orchestrator and agents)
 
@@ -98,7 +99,7 @@ pip install -e ".[live,gmail,postgres]"
 python -m pipeline.run start --game-id 2026-12-11_NYK@BOS --hint final_buzzer
 ```
 
-Needs `ANTHROPIC_API_KEY`, `FIRECRAWL_API_KEY` (and Node.js for the Firecrawl MCP server), `FAL_KEY`, and the email
+Needs `ANTHROPIC_API_KEY` (or an open-source model on Modal: see `docs/07-open-models.md`), `FIRECRAWL_API_KEY` (and Node.js for the Firecrawl MCP server), `FAL_KEY`, and the email
 settings below. Run the worker alongside it: it delivers the email, watches for Brox AI's reply and resumes the run.
 
 ```bash

@@ -153,7 +153,17 @@ def load_brox_config(path: str | Path) -> BroxConfig:
 # --- pipeline settings (config/pipeline.yaml) ------------------------------------------------
 
 @dataclass(frozen=True)
+class OpenModelSettings:
+    model: str = "darkhorse"
+    temperature: float = 0.4
+    max_tokens: int = 8192
+    max_tool_rounds: int = 8
+    extra_body: dict = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class AgentSettings:
+    provider: str = "claude"          # claude | open_model
     model: str = "claude-opus-5-5"
     max_turns: int = 30
     output_retries: int = 1
@@ -175,6 +185,7 @@ class PipelineConfig:
     threshold: float = 7.0
     max_revisions: int = 2
     agents: AgentSettings = field(default_factory=AgentSettings)
+    open_model: OpenModelSettings = field(default_factory=OpenModelSettings)
     formats: dict[str, tuple[int, int]] = field(default_factory=lambda: {
         "1x1": (1080, 1080), "4x5": (1080, 1350), "9x16": (1080, 1920)})
     safe_zones: dict[str, dict[str, int]] = field(default_factory=lambda: {
@@ -211,9 +222,11 @@ def load_pipeline_config(path: str | Path = "config/pipeline.yaml", root: str | 
         n_concepts=int(raw.get("variants", {}).get("n_concepts", 2)),
         threshold=float(raw.get("judging", {}).get("threshold", 7.0)),
         max_revisions=int(raw.get("judging", {}).get("max_revisions", 2)),
-        agents=AgentSettings(model=ag.get("model", "claude-opus-5-5"), max_turns=int(ag.get("max_turns", 30)),
+        agents=AgentSettings(provider=ag.get("provider", "claude"), model=ag.get("model", "claude-opus-5-5"), max_turns=int(ag.get("max_turns", 30)),
                              output_retries=int(ag.get("output_retries", 1)),
                              effort=dict(ag.get("effort") or AgentSettings().effort)),
+        open_model=OpenModelSettings(**{k: v for k, v in (raw.get("open_model") or {}).items()
+                                         if k in OpenModelSettings.__dataclass_fields__}),
         formats={k: tuple(v) for k, v in (raw.get("formats") or {}).items()} or defaults.formats,
         safe_zones=raw.get("safe_zones") or defaults.safe_zones,
         headline_font=str(root / ty.get("headline_font", defaults.headline_font)),
