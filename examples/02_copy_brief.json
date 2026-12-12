@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261211_nyk-bos",
+  "game_id": "2026-12-11_NYK@BOS",
+  "timestamp": "2026-12-12T03:42:58Z",
+  "status": "ok",
+  "producer": "agent_02_strategist",
+  "revision_cycle": 0,
+  "variant_ids": [],
+  "storyline": {
+    "headline": "Hale drops a career-high 44 and buries the OT dagger in Boston",
+    "summary": "Knicks beat the Celtics 118-115 in OT at TD Garden. Marcus Hale: 44 pts (career high), 9 reb, 7 ast, 7/12 from three, including a 27-ft step-back with 4.1s left in OT.",
+    "why_it_matters": "Rivalry road win + career high + clutch dagger = max emotion for both fanbases (Knicks fans celebrate, Celtics fans vent in comments).",
+    "storyline_score": 9.1
+  },
+  "verified_facts": [
+    {
+      "fact_id": "F1",
+      "statement": "Final: Knicks 118, Celtics 115 (OT)",
+      "value": "118-115 OT",
+      "verified": true,
+      "source_urls": [
+        "https://stats-source-a.example/games/2026-12-11/nyk-bos",
+        "https://stats-source-b.example/boxscore/NYK-BOS-20261211"
+      ]
+    },
+    {
+      "fact_id": "F2",
+      "statement": "Marcus Hale scored 44 points",
+      "value": 44,
+      "verified": true,
+      "source_urls": [
+        "https://stats-source-a.example/games/2026-12-11/nyk-bos",
+        "https://stats-source-b.example/boxscore/NYK-BOS-20261211"
+      ]
+    },
+    {
+      "fact_id": "F3",
+      "statement": "44 is Hale's career high (previous: 39)",
+      "value": {
+        "new": 44,
+        "previous": 39
+      },
+      "verified": true,
+      "source_urls": [
+        "https://stats-source-a.example/games/2026-12-11/nyk-bos"
+      ]
+    },
+    {
+      "fact_id": "F4",
+      "statement": "Hale hit the go-ahead 3 with 4.1 seconds left in OT",
+      "value": "0:04.1 OT",
+      "verified": true,
+      "source_urls": [
+        "https://stats-source-a.example/games/2026-12-11/nyk-bos"
+      ]
+    },
+    {
+      "fact_id": "F5",
+      "statement": "Hale stat line: 44 PTS / 9 REB / 7 AST, 7-12 3PT",
+      "value": "44/9/7, 7-12",
+      "verified": true,
+      "source_urls": [
+        "https://stats-source-a.example/games/2026-12-11/nyk-bos",
+        "https://stats-source-b.example/boxscore/NYK-BOS-20261211"
+      ]
+    },
+    {
+      "fact_id": "F6",
+      "statement": "Hale's go-ahead shot was a 27-foot step-back three",
+      "value": "27 ft step-back 3",
+      "verified": true,
+      "source_urls": [
+        "https://stats-source-a.example/games/2026-12-11/nyk-bos"
+      ]
+    }
+  ],
+  "must_include": [
+    "F1",
+    "F2"
+  ],
+  "angles": [
+    {
+      "angle_id": "A1",
+      "name": "Hype / cold-blooded",
+      "direction": "Pure celebration of the dagger. Short, loud, villain-in-Boston energy.",
+      "meme_format": "'He said goodnight' / silence-the-crowd",
+      "target_segment": "knicks_fans"
+    },
+    {
+      "angle_id": "A2",
+      "name": "Stat-shock",
+      "direction": "Let the numbers do the trash talk. Stat line as the punchline.",
+      "meme_format": "'Read that again' stat stack",
+      "target_segment": "stats_fantasy"
+    },
+    {
+      "angle_id": "A3",
+      "name": "POV / rival-reaction meme",
+      "direction": "Frame it from the Celtics fan's pain. Invite both fanbases into the comments.",
+      "meme_format": "'POV:' caption",
+      "target_segment": "meme_culture"
+    }
+  ],
+  "learnings_applied": [
+    "Rivalry storylines: angles that invite the losing fanbase into comments scored higher on comment_intent (3 prior runs)"
+  ],
+  "revision_notes": [],
+  "constraints": {
+    "caption_max_words": 150,
+    "hashtags_min": 5,
+    "hashtags_max": 10,
+    "overlay_headline_max_words": 6
+  }
+}

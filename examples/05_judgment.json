@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261211_nyk-bos",
+  "game_id": "2026-12-11_NYK@BOS",
+  "timestamp": "2026-12-12T03:59:02Z",
+  "status": "ok",
+  "producer": "agent_05_judge",
+  "revision_cycle": 0,
+  "variant_ids": [
+    "V1-A1-C1",
+    "V2-A1-C2",
+    "V3-A2-C1",
+    "V4-A2-C2",
+    "V5-A3-C1",
+    "V6-A3-C2"
+  ],
+  "decision": {
+    "mode": "winner",
+    "winner_variant_id": "V5-A3-C1",
+    "threshold": 7.0,
+    "reason": "V5 scored 8.12 (threshold 7.0), led 4 of 5 segments, and won 38% of first-choice votes. It is the only variant that also engaged the losing fanbase (celtics_fans 7.9)."
+  },
+  "brox_session": {
+    "method": "browser",
+    "status": "completed",
+    "session_ref": "<brox-study-id>",
+    "dashboard_url": "https://app.brox.example/studies/STUDY_ID",
+    "started_at": "2026-12-12T03:48:10Z",
+    "completed_at": "2026-12-12T03:57:44Z",
+    "raw_export_path": "runs/run_20261211_nyk-bos/brox/results_export.csv",
+    "screenshots": [
+      "runs/run_20261211_nyk-bos/brox/01_setup.png",
+      "runs/run_20261211_nyk-bos/brox/02_results.png"
+    ]
+  },
+  "panel": {
+    "size": 60,
+    "segments": [
+      {
+        "segment": "knicks_fans",
+        "count": 15,
+        "weight": 0.25
+      },
+      {
+        "segment": "celtics_fans",
+        "count": 12,
+        "weight": 0.2
+      },
+      {
+        "segment": "casual_fans",
+        "count": 12,
+        "weight": 0.2
+      },
+      {
+        "segment": "stats_fantasy",
+        "count": 9,
+        "weight": 0.15
+      },
+      {
+        "segment": "meme_culture",
+        "count": 12,
+        "weight": 0.2
+      }
+    ]
+  },
+  "scorecards": [
+    {
+      "variant_id": "V5-A3-C1",
+      "weighted_score": 8.12,
+      "rank": 1,
+      "first_choice_share": 0.38,
+      "metrics": {
+        "stop_scroll": 8.62,
+        "share_intent": 8.42,
+        "comment_intent": 8.72,
+        "save_intent": 6.52,
+        "clarity": 7.82
+      },
+      "segment_scores": {
+        "knicks_fans": 8.9,
+        "celtics_fans": 7.9,
+        "casual_fans": 8.0,
+        "stats_fantasy": 6.9,
+        "meme_culture": 8.4
+      },
+      "verbatims": [
+        "[celtics_fans] Hate this. Commenting anyway. That's the point, right?",
+        "[meme_culture] The POV + the silhouette is perfect, I'd send this to my group chat",
+        "[casual_fans] Got the whole story in 2 seconds"
+      ]
+    },
+    {
+      "variant_id": "V1-A1-C1",
+      "weighted_score": 7.36,
+      "rank": 2,
+      "first_choice_share": 0.22,
+      "metrics": {
+        "stop_scroll": 7.96,
+        "share_intent": 7.56,
+        "comment_intent": 7.16,
+        "save_intent": 6.36,
+        "clarity": 7.36
+      },
+      "segment_scores": {
+        "knicks_fans": 8.8,
+        "celtics_fans": 5.8,
+        "casual_fans": 7.6,
+        "stats_fantasy": 6.8,
+        "meme_culture": 7.3
+      },
+      "verbatims": [
+        "[knicks_fans] GOODNIGHT BOSTON goes so hard, reposting",
+        "[celtics_fans] Scrolled past, nothing for me to say"
+      ],
+      "loss_diagnosis": "Strong with Knicks fans, but gave Celtics fans no reason to engage (celtics_fans 5.8). Loses on comment_intent."
+    },
+    {
+      "variant_id": "V3-A2-C1",
+      "weighted_score": 6.86,
+      "rank": 3,
+      "first_choice_share": 0.15,
+      "metrics": {
+        "stop_scroll": 6.66,
+        "share_intent": 6.46,
+        "comment_intent": 6.66,
+        "save_intent": 8.06,
+        "clarity": 6.86
+      },
+      "segment_scores": {
+        "knicks_fans": 7.4,
+        "celtics_fans": 5.9,
+        "casual_fans": 6.5,
+        "stats_fantasy": 8.3,
+        "meme_culture": 6.4
+      },
+      "verbatims": [
+        "[stats_fantasy] I'd save this, the stat line is clean",
+        "[casual_fans] A lot of numbers for a story post"
+      ],
+      "loss_diagnosis": "Highest save_intent and stats_fantasy score, but lower stop-scroll: stat-first copy reads slower in-feed."
+    },
+    {
+      "variant_id": "V2-A1-C2",
+      "weighted_score": 6.6,
+      "rank": 4,
+      "first_choice_share": 0.11,
+      "metrics": {
+        "stop_scroll": 6.5,
+        "share_intent": 6.6,
+        "comment_intent": 6.3,
+        "save_intent": 6.6,
+        "clarity": 7.5
+      },
+      "segment_scores": {
+        "knicks_fans": 7.8,
+        "celtics_fans": 5.2,
+        "casual_fans": 6.7,
+        "stats_fantasy": 6.6,
+        "meme_culture": 6.4
+      },
+      "verbatims": [
+        "[knicks_fans] Receipt is funny but the headline already said it"
+      ],
+      "loss_diagnosis": "Receipt visual repeats what the headline says; no extra payoff."
+    },
+    {
+      "variant_id": "V4-A2-C2",
+      "weighted_score": 6.16,
+      "rank": 5,
+      "first_choice_share": 0.08,
+      "metrics": {
+        "stop_scroll": 5.66,
+        "share_intent": 5.86,
+        "comment_intent": 5.76,
+        "save_intent": 7.36,
+        "clarity": 7.41
+      },
+      "segment_scores": {
+        "knicks_fans": 6.6,
+        "celtics_fans": 5.0,
+        "casual_fans": 5.7,
+        "stats_fantasy": 7.9,
+        "meme_culture": 5.9
+      },
+      "verbatims": [
+        "[stats_fantasy] Receipt + stats is clever",
+        "[meme_culture] Too much reading, feels like a spreadsheet"
+      ],
+      "loss_diagnosis": "Stat copy on a stat visual is redundant; reads like a spreadsheet to casual and meme segments."
+    },
+    {
+      "variant_id": "V6-A3-C2",
+      "weighted_score": 5.81,
+      "rank": 6,
+      "first_choice_share": 0.06,
+      "metrics": {
+        "stop_scroll": 5.41,
+        "share_intent": 5.61,
+        "comment_intent": 6.31,
+        "save_intent": 5.81,
+        "clarity": 6.51
+      },
+      "segment_scores": {
+        "knicks_fans": 6.4,
+        "celtics_fans": 5.3,
+        "casual_fans": 5.6,
+        "stats_fantasy": 5.0,
+        "meme_culture": 6.4
+      },
+      "verbatims": [
+        "[meme_culture] POV joke doesn't land on a receipt image, the image doesn't show the moment"
+      ],
+      "loss_diagnosis": "The POV joke needs the moment visualized; the receipt image breaks it."
+    }
+  ],
+  "revision_notes": [],
+  "learnings": [
+    {
+      "pattern": "On rivalry road wins, POV/rival-reaction framing beat pure hype",
+      "dimension": "angle",
+      "outcome": "won",
+      "evidence": "V5 (A3) 8.12 vs V1 (A1) 7.36 on the same visual; celtics_fans 7.9 vs 5.8",
+      "confidence": 0.75
+    },
+    {
+      "pattern": "Cinematic single-subject visual (C1) beat the typographic receipt (C2) with every angle",
+      "dimension": "visual_concept",
+      "outcome": "won",
+      "evidence": "C1 averaged 7.45 vs C2 6.19 across A1-A3",
+      "confidence": 0.85
+    },
+    {
+      "pattern": "Stat-heavy copy on a stat-heavy visual is redundant",
+      "dimension": "visual_concept",
+      "outcome": "lost",
+      "evidence": "V4-A2-C2 6.16; verbatims: 'feels like a spreadsheet'",
+      "confidence": 0.7
+    },
+    {
+      "pattern": "Stat-shock copy drives saves, not stop-scroll",
+      "dimension": "hook_formula",
+      "outcome": "lost",
+      "evidence": "A2 variants: highest save_intent but stop_scroll below panel mean",
+      "confidence": 0.6
+    }
+  ],
+  "library_record_id": "lib_20261211_nyk-bos_V5"
+}

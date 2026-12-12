@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261211_nyk-bos",
+  "game_id": "2026-12-11_NYK@BOS",
+  "timestamp": "2026-12-12T03:42:58Z",
+  "status": "ok",
+  "producer": "agent_02_strategist",
+  "revision_cycle": 0,
+  "variant_ids": [],
+  "concepts": [
+    {
+      "concept_id": "C1",
+      "name": "Cold-Blooded",
+      "subject": "Back-lit silhouette of a basketball player in a royal-blue and orange uniform, frozen at the top of a jump-shot follow-through, ball mid-air toward the rim",
+      "mood": "Cinematic, quiet menace, the moment before the crowd goes silent",
+      "composition": "Player on the left third, rim upper right, crowd as dark green bokeh, haze and arena spotlights",
+      "typography": "Heavy condensed sans, all caps, white with orange accent stroke",
+      "overlay_zones": "Bottom 30% kept dark and calm for headline + stat line",
+      "per_format_notes": {
+        "1x1": "Tight crop on player + ball",
+        "4x5": "Add rim in frame, headline bottom",
+        "9x16": "Full vertical: rim top, player middle, headline in lower-middle safe zone"
+      }
+    },
+    {
+      "concept_id": "C2",
+      "name": "The Receipt",
+      "subject": "Oversized crumpled paper receipt on a hardwood court floor, lit by a single spotlight, blank receipt lines for stats",
+      "mood": "Petty, playful, internet-native",
+      "composition": "Receipt centered, slight tilt, orange and blue confetti scattered",
+      "typography": "Monospace receipt font for stats, bold sans headline above",
+      "overlay_zones": "Receipt body is the stat area; top 20% for headline",
+      "per_format_notes": {
+        "1x1": "Receipt fills 70% of frame",
+        "4x5": "Receipt plus floor texture below",
+        "9x16": "Long receipt running the full height, headline top safe zone"
+      }
+    }
+  ],
+  "palette": {
+    "primary": "#006BB6",
+    "secondary": "#F58426",
+    "accent": "#FFFFFF"
+  },
+  "formats": [
+    "1x1",
+    "4x5",
+    "9x16"
+  ],
+  "learnings_applied": [
+    "Cinematic single-subject visuals have beaten busy collages in 4 of 5 prior runs"
+  ],
+  "revision_notes": []
+}

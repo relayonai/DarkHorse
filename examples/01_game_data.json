@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261211_nyk-bos",
+  "game_id": "2026-12-11_NYK@BOS",
+  "timestamp": "2026-12-12T03:41:20Z",
+  "status": "ok",
+  "producer": "agent_01_scout",
+  "revision_cycle": 0,
+  "variant_ids": [],
+  "game": {
+    "date": "2026-12-11",
+    "season": "2026-27",
+    "game_type": "regular",
+    "game_state": "final",
+    "period": 5,
+    "overtime_periods": 1,
+    "clock": "0:00",
+    "venue": "TD Garden, Boston",
+    "home": {
+      "abbr": "BOS",
+      "name": "Boston Celtics",
+      "score": 115,
+      "primary_color": "#007A33",
+      "secondary_color": "#BA9653"
+    },
+    "away": {
+      "abbr": "NYK",
+      "name": "New York Knicks",
+      "score": 118,
+      "primary_color": "#006BB6",
+      "secondary_color": "#F58426"
+    },
+    "line_score": {
+      "home": [
+        31,
+        27,
+        29,
+        22,
+        6
+      ],
+      "away": [
+        28,
+        30,
+        25,
+        26,
+        9
+      ]
+    }
+  },
+  "box_score": [
+    {
+      "player_id": "p_hale_m",
+      "name": "Marcus Hale",
+      "team": "NYK",
+      "starter": true,
+      "min": 44.5,
+      "pts": 44,
+      "reb": 9,
+      "ast": 7,
+      "stl": 2,
+      "blk": 0,
+      "tov": 3,
+      "fgm": 15,
+      "fga": 27,
+      "tpm": 7,
+      "tpa": 12,
+      "ftm": 7,
+      "fta": 8,
+      "plus_minus": 9
+    },
+    {
+      "player_id": "p_okafor_d",
+      "name": "Devin Okafor",
+      "team": "BOS",
+      "starter": true,
+      "min": 42.0,
+      "pts": 31,
+      "reb": 12,
+      "ast": 4,
+      "stl": 1,
+      "blk": 2,
+      "tov": 2,
+      "fgm": 12,
+      "fga": 22,
+      "tpm": 3,
+      "tpa": 8,
+      "ftm": 4,
+      "fta": 5,
+      "plus_minus": -4
+    }
+  ],
+  "key_plays": [
+    {
+      "period": 4,
+      "clock": "0:02.3",
+      "description": "Okafor tip-in ties it 109-109, forces OT",
+      "player_ids": [
+        "p_okafor_d"
+      ]
+    },
+    {
+      "period": 5,
+      "clock": "0:04.1",
+      "description": "Hale step-back 3 from 27 ft gives NYK 118-115 lead",
+      "player_ids": [
+        "p_hale_m"
+      ]
+    }
+  ],
+  "trigger_event": {
+    "type": "final_buzzer",
+    "description": "Final (OT): NYK 118, BOS 115. Hale 44 pts incl. go-ahead 3 with 4.1s left in OT.",
+    "player_ids": [
+      "p_hale_m"
+    ]
+  },
+  "sources": [
+    {
+      "url": "https://stats-source-a.example/games/2026-12-11/nyk-bos",
+      "fetched_at": "2026-12-12T03:40:51Z",
+      "fields": [
+        "game",
+        "box_score",
+        "key_plays"
+      ]
+    },
+    {
+      "url": "https://stats-source-b.example/boxscore/NYK-BOS-20261211",
+      "fetched_at": "2026-12-12T03:41:05Z",
+      "fields": [
+        "game",
+        "box_score"
+      ]
+    }
+  ],
+  "conflicts": []
+}

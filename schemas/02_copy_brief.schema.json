@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darkhorse.agency/schemas/02_copy_brief.schema.json",
+  "title": "Handoff 02 -> 03: Copy brief (Strategist -> Voice)",
+  "allOf": [{ "$ref": "common.schema.json#/$defs/envelope" }],
+  "type": "object",
+  "required": ["storyline", "verified_facts", "angles", "constraints"],
+  "properties": {
+    "storyline": {
+      "type": "object",
+      "required": ["headline", "summary", "why_it_matters"],
+      "properties": {
+        "headline": { "type": "string" },
+        "summary": { "type": "string" },
+        "why_it_matters": { "type": "string" },
+        "storyline_score": { "type": "number", "minimum": 0, "maximum": 10 }
+      }
+    },
+    "verified_facts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["fact_id", "statement", "verified"],
+        "properties": {
+          "fact_id": { "type": "string" },
+          "statement": { "type": "string" },
+          "value": {},
+          "verified": { "type": "boolean" },
+          "source_urls": { "type": "array", "items": { "type": "string", "format": "uri" } }
+        }
+      }
+    },
+    "must_include": { "type": "array", "items": { "type": "string" }, "description": "fact_ids that every variant must use" },
+    "angles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["angle_id", "name", "direction"],
+        "properties": {
+          "angle_id": { "type": "string", "pattern": "^A[0-9]+$" },
+          "name": { "type": "string" },
+          "direction": { "type": "string" },
+          "meme_format": { "type": "string" },
+          "target_segment": { "type": "string" }
+        }
+      }
+    },
+    "learnings_applied": { "type": "array", "items": { "type": "string" } },
+    "revision_notes": { "type": "array", "items": { "type": "string" } },
+    "constraints": {
+      "type": "object",
+      "required": ["caption_max_words", "hashtags_min", "hashtags_max", "overlay_headline_max_words"],
+      "properties": {
+        "caption_max_words": { "type": "integer" },
+        "hashtags_min": { "type": "integer" },
+        "hashtags_max": { "type": "integer" },
+        "overlay_headline_max_words": { "type": "integer" }
+      }
+    }
+  }
+}

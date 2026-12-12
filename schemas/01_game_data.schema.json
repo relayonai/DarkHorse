@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darkhorse.agency/schemas/01_game_data.schema.json",
+  "title": "Handoff 01 -> 02: Game data (Scout -> Strategist)",
+  "allOf": [{ "$ref": "common.schema.json#/$defs/envelope" }],
+  "type": "object",
+  "required": ["game", "box_score", "trigger_event", "sources"],
+  "properties": {
+    "game": {
+      "type": "object",
+      "required": ["date", "season", "game_state", "period", "home", "away"],
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "season": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$" },
+        "game_type": { "enum": ["regular", "play_in", "playoffs", "finals", "cup"] },
+        "game_state": { "enum": ["pre", "live", "halftime", "final"] },
+        "period": { "type": "integer", "minimum": 0 },
+        "overtime_periods": { "type": "integer", "minimum": 0 },
+        "clock": { "type": "string" },
+        "venue": { "type": "string" },
+        "home": { "$ref": "common.schema.json#/$defs/team" },
+        "away": { "$ref": "common.schema.json#/$defs/team" },
+        "line_score": {
+          "type": "object",
+          "properties": {
+            "home": { "type": "array", "items": { "type": "integer" } },
+            "away": { "type": "array", "items": { "type": "integer" } }
+          }
+        }
+      }
+    },
+    "box_score": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["player_id", "name", "team", "min", "pts", "reb", "ast"],
+        "properties": {
+          "player_id": { "type": "string" },
+          "name": { "type": "string" },
+          "team": { "type": "string" },
+          "starter": { "type": "boolean" },
+          "min": { "type": "number", "minimum": 0 },
+          "pts": { "type": "integer", "minimum": 0 },
+          "reb": { "type": "integer", "minimum": 0 },
+          "ast": { "type": "integer", "minimum": 0 },
+          "stl": { "type": "integer", "minimum": 0 },
+          "blk": { "type": "integer", "minimum": 0 },
+          "tov": { "type": "integer", "minimum": 0 },
+          "fgm": { "type": "integer", "minimum": 0 },
+          "fga": { "type": "integer", "minimum": 0 },
+          "tpm": { "type": "integer", "minimum": 0 },
+          "tpa": { "type": "integer", "minimum": 0 },
+          "ftm": { "type": "integer", "minimum": 0 },
+          "fta": { "type": "integer", "minimum": 0 },
+          "plus_minus": { "type": "integer" }
+        }
+      }
+    },
+    "key_plays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["period", "clock", "description"],
+        "properties": {
+          "period": { "type": "integer" },
+          "clock": { "type": "string" },
+          "description": { "type": "string" },
+          "player_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "trigger_event": {
+      "type": "object",
+      "required": ["type", "description"],
+      "properties": {
+        "type": { "enum": ["final_buzzer", "scoring_outburst", "triple_double", "clutch_moment", "record", "upset", "manual"] },
+        "description": { "type": "string" },
+        "player_ids": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "common.schema.json#/$defs/source_ref" }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "values"],
+        "properties": {
+          "field": { "type": "string" },
+          "values": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    }
+  }
+}

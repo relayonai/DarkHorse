@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darkhorse.agency/schemas/04_content_variants.schema.json",
+  "title": "Handoff 04 -> 05: Content variants (Designer -> Judge)",
+  "allOf": [{ "$ref": "common.schema.json#/$defs/envelope" }],
+  "type": "object",
+  "required": ["variants", "backgrounds"],
+  "properties": {
+    "backgrounds": {
+      "type": "array",
+      "description": "Text-free renders from Fal.ai, one per concept x format",
+      "items": {
+        "type": "object",
+        "required": ["concept_id", "format", "model_id", "seed", "prompt", "storage_path"],
+        "properties": {
+          "concept_id": { "type": "string" },
+          "format": { "$ref": "common.schema.json#/$defs/format_key" },
+          "model_id": { "type": "string" },
+          "seed": { "type": "integer" },
+          "prompt": { "type": "string" },
+          "negative_prompt": { "type": "string" },
+          "fal_request_id": { "type": "string" },
+          "storage_path": { "type": "string" }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["variant_id", "copy_id", "concept_id", "assets", "qc"],
+        "properties": {
+          "variant_id": { "type": "string", "pattern": "^V[0-9]+-A[0-9]+-C[0-9]+$" },
+          "copy_id": { "type": "string" },
+          "concept_id": { "type": "string" },
+          "assets": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "common.schema.json#/$defs/asset" }
+          },
+          "qc": {
+            "type": "object",
+            "required": ["passed", "checks"],
+            "properties": {
+              "passed": { "type": "boolean" },
+              "checks": {
+                "type": "object",
+                "additionalProperties": { "type": "boolean" }
+              },
+              "rerenders": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

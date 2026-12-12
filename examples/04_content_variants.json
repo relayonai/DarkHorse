@@ -1,0 +1,297 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261211_nyk-bos",
+  "game_id": "2026-12-11_NYK@BOS",
+  "timestamp": "2026-12-12T03:47:35Z",
+  "status": "ok",
+  "producer": "agent_04_designer",
+  "revision_cycle": 0,
+  "variant_ids": [
+    "V1-A1-C1",
+    "V2-A1-C2",
+    "V3-A2-C1",
+    "V4-A2-C2",
+    "V5-A3-C1",
+    "V6-A3-C2"
+  ],
+  "backgrounds": [
+    {
+      "concept_id": "C1",
+      "format": "1x1",
+      "model_id": "<fal-scene-model-id>",
+      "seed": 481516,
+      "prompt": "[C1 structured prompt, 1x1 composition notes] -- see docs/05-worked-example.md",
+      "negative_prompt": "text, letters, numbers, watermark, logo, extra limbs, blurry face",
+      "fal_request_id": "req_c1_1x1",
+      "storage_path": "runs/run_20261211_nyk-bos/backgrounds/C1_1x1.png"
+    },
+    {
+      "concept_id": "C1",
+      "format": "4x5",
+      "model_id": "<fal-scene-model-id>",
+      "seed": 481516,
+      "prompt": "[C1 structured prompt, 4x5 composition notes] -- see docs/05-worked-example.md",
+      "negative_prompt": "text, letters, numbers, watermark, logo, extra limbs, blurry face",
+      "fal_request_id": "req_c1_4x5",
+      "storage_path": "runs/run_20261211_nyk-bos/backgrounds/C1_4x5.png"
+    },
+    {
+      "concept_id": "C1",
+      "format": "9x16",
+      "model_id": "<fal-scene-model-id>",
+      "seed": 481516,
+      "prompt": "[C1 structured prompt, 9x16 composition notes] -- see docs/05-worked-example.md",
+      "negative_prompt": "text, letters, numbers, watermark, logo, extra limbs, blurry face",
+      "fal_request_id": "req_c1_9x16",
+      "storage_path": "runs/run_20261211_nyk-bos/backgrounds/C1_9x16.png"
+    },
+    {
+      "concept_id": "C2",
+      "format": "1x1",
+      "model_id": "<fal-scene-model-id>",
+      "seed": 234200,
+      "prompt": "[C2 structured prompt, 1x1 composition notes] -- see docs/05-worked-example.md",
+      "negative_prompt": "text, letters, numbers, watermark, logo, extra limbs, blurry face",
+      "fal_request_id": "req_c2_1x1",
+      "storage_path": "runs/run_20261211_nyk-bos/backgrounds/C2_1x1.png"
+    },
+    {
+      "concept_id": "C2",
+      "format": "4x5",
+      "model_id": "<fal-scene-model-id>",
+      "seed": 234200,
+      "prompt": "[C2 structured prompt, 4x5 composition notes] -- see docs/05-worked-example.md",
+      "negative_prompt": "text, letters, numbers, watermark, logo, extra limbs, blurry face",
+      "fal_request_id": "req_c2_4x5",
+      "storage_path": "runs/run_20261211_nyk-bos/backgrounds/C2_4x5.png"
+    },
+    {
+      "concept_id": "C2",
+      "format": "9x16",
+      "model_id": "<fal-scene-model-id>",
+      "seed": 234200,
+      "prompt": "[C2 structured prompt, 9x16 composition notes] -- see docs/05-worked-example.md",
+      "negative_prompt": "text, letters, numbers, watermark, logo, extra limbs, blurry face",
+      "fal_request_id": "req_c2_9x16",
+      "storage_path": "runs/run_20261211_nyk-bos/backgrounds/C2_9x16.png"
+    }
+  ],
+  "variants": [
+    {
+      "variant_id": "V1-A1-C1",
+      "copy_id": "A1",
+      "concept_id": "C1",
+      "assets": [
+        {
+          "format": "1x1",
+          "width": 1080,
+          "height": 1080,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V1-A1-C1_1x1.png"
+        },
+        {
+          "format": "4x5",
+          "width": 1080,
+          "height": 1350,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V1-A1-C1_4x5.png"
+        },
+        {
+          "format": "9x16",
+          "width": 1080,
+          "height": 1920,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V1-A1-C1_9x16.png"
+        }
+      ],
+      "qc": {
+        "passed": true,
+        "checks": {
+          "dimensions_exact": true,
+          "text_in_safe_zone": true,
+          "contrast_ratio_ok": true,
+          "stats_match_brief": true,
+          "no_artifacts": true
+        },
+        "rerenders": 0
+      }
+    },
+    {
+      "variant_id": "V2-A1-C2",
+      "copy_id": "A1",
+      "concept_id": "C2",
+      "assets": [
+        {
+          "format": "1x1",
+          "width": 1080,
+          "height": 1080,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V2-A1-C2_1x1.png"
+        },
+        {
+          "format": "4x5",
+          "width": 1080,
+          "height": 1350,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V2-A1-C2_4x5.png"
+        },
+        {
+          "format": "9x16",
+          "width": 1080,
+          "height": 1920,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V2-A1-C2_9x16.png"
+        }
+      ],
+      "qc": {
+        "passed": true,
+        "checks": {
+          "dimensions_exact": true,
+          "text_in_safe_zone": true,
+          "contrast_ratio_ok": true,
+          "stats_match_brief": true,
+          "no_artifacts": true
+        },
+        "rerenders": 0
+      }
+    },
+    {
+      "variant_id": "V3-A2-C1",
+      "copy_id": "A2",
+      "concept_id": "C1",
+      "assets": [
+        {
+          "format": "1x1",
+          "width": 1080,
+          "height": 1080,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V3-A2-C1_1x1.png"
+        },
+        {
+          "format": "4x5",
+          "width": 1080,
+          "height": 1350,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V3-A2-C1_4x5.png"
+        },
+        {
+          "format": "9x16",
+          "width": 1080,
+          "height": 1920,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V3-A2-C1_9x16.png"
+        }
+      ],
+      "qc": {
+        "passed": true,
+        "checks": {
+          "dimensions_exact": true,
+          "text_in_safe_zone": true,
+          "contrast_ratio_ok": true,
+          "stats_match_brief": true,
+          "no_artifacts": true
+        },
+        "rerenders": 0
+      }
+    },
+    {
+      "variant_id": "V4-A2-C2",
+      "copy_id": "A2",
+      "concept_id": "C2",
+      "assets": [
+        {
+          "format": "1x1",
+          "width": 1080,
+          "height": 1080,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V4-A2-C2_1x1.png"
+        },
+        {
+          "format": "4x5",
+          "width": 1080,
+          "height": 1350,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V4-A2-C2_4x5.png"
+        },
+        {
+          "format": "9x16",
+          "width": 1080,
+          "height": 1920,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V4-A2-C2_9x16.png"
+        }
+      ],
+      "qc": {
+        "passed": true,
+        "checks": {
+          "dimensions_exact": true,
+          "text_in_safe_zone": true,
+          "contrast_ratio_ok": true,
+          "stats_match_brief": true,
+          "no_artifacts": true
+        },
+        "rerenders": 1
+      }
+    },
+    {
+      "variant_id": "V5-A3-C1",
+      "copy_id": "A3",
+      "concept_id": "C1",
+      "assets": [
+        {
+          "format": "1x1",
+          "width": 1080,
+          "height": 1080,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V5-A3-C1_1x1.png"
+        },
+        {
+          "format": "4x5",
+          "width": 1080,
+          "height": 1350,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V5-A3-C1_4x5.png"
+        },
+        {
+          "format": "9x16",
+          "width": 1080,
+          "height": 1920,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V5-A3-C1_9x16.png"
+        }
+      ],
+      "qc": {
+        "passed": true,
+        "checks": {
+          "dimensions_exact": true,
+          "text_in_safe_zone": true,
+          "contrast_ratio_ok": true,
+          "stats_match_brief": true,
+          "no_artifacts": true
+        },
+        "rerenders": 0
+      }
+    },
+    {
+      "variant_id": "V6-A3-C2",
+      "copy_id": "A3",
+      "concept_id": "C2",
+      "assets": [
+        {
+          "format": "1x1",
+          "width": 1080,
+          "height": 1080,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V6-A3-C2_1x1.png"
+        },
+        {
+          "format": "4x5",
+          "width": 1080,
+          "height": 1350,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V6-A3-C2_4x5.png"
+        },
+        {
+          "format": "9x16",
+          "width": 1080,
+          "height": 1920,
+          "storage_path": "runs/run_20261211_nyk-bos/variants/V6-A3-C2_9x16.png"
+        }
+      ],
+      "qc": {
+        "passed": true,
+        "checks": {
+          "dimensions_exact": true,
+          "text_in_safe_zone": true,
+          "contrast_ratio_ok": true,
+          "stats_match_brief": true,
+          "no_artifacts": true
+        },
+        "rerenders": 0
+      }
+    }
+  ]
+}

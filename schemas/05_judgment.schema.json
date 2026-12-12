@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darkhorse.agency/schemas/05_judgment.schema.json",
+  "title": "Handoff 05 -> 02 / library: Judgment (Judge -> Strategist + content library)",
+  "allOf": [{ "$ref": "common.schema.json#/$defs/envelope" }],
+  "type": "object",
+  "required": ["decision", "brox_session", "panel", "scorecards", "learnings"],
+  "properties": {
+    "decision": {
+      "type": "object",
+      "required": ["mode", "threshold"],
+      "properties": {
+        "mode": { "enum": ["winner", "revise", "fallback"] },
+        "winner_variant_id": { "type": ["string", "null"] },
+        "threshold": { "type": "number" },
+        "reason": { "type": "string" }
+      }
+    },
+    "brox_session": {
+      "type": "object",
+      "required": ["method", "status"],
+      "properties": {
+        "method": { "enum": ["browser", "mcp", "api"] },
+        "status": { "enum": ["completed", "timeout", "failed", "skipped"] },
+        "session_ref": { "type": "string" },
+        "dashboard_url": { "type": "string", "format": "uri" },
+        "started_at": { "type": "string", "format": "date-time" },
+        "completed_at": { "type": "string", "format": "date-time" },
+        "raw_export_path": { "type": "string" },
+        "screenshots": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "required": ["size", "segments"],
+      "properties": {
+        "size": { "type": "integer", "minimum": 0 },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["segment", "count", "weight"],
+            "properties": {
+              "segment": { "type": "string" },
+              "count": { "type": "integer", "minimum": 0 },
+              "weight": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "scorecards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["variant_id", "weighted_score", "rank", "metrics"],
+        "properties": {
+          "variant_id": { "type": "string" },
+          "weighted_score": { "type": "number", "minimum": 0, "maximum": 10 },
+          "rank": { "type": "integer", "minimum": 1 },
+          "first_choice_share": { "type": "number", "minimum": 0, "maximum": 1 },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "stop_scroll": { "type": "number" },
+              "share_intent": { "type": "number" },
+              "comment_intent": { "type": "number" },
+              "save_intent": { "type": "number" },
+              "clarity": { "type": "number" }
+            }
+          },
+          "segment_scores": { "type": "object", "additionalProperties": { "type": "number" } },
+          "verbatims": { "type": "array", "items": { "type": "string" } },
+          "loss_diagnosis": { "type": "string" }
+        }
+      }
+    },
+    "revision_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["target", "note"],
+        "properties": {
+          "target": { "enum": ["agent_02_strategist", "agent_03_voice", "agent_04_designer"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "learnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pattern", "outcome", "evidence", "confidence"],
+        "properties": {
+          "pattern": { "type": "string" },
+          "dimension": { "enum": ["angle", "hook_formula", "visual_concept", "palette", "typography", "caption_length", "hashtags", "storyline_type"] },
+          "outcome": { "enum": ["won", "lost"] },
+          "evidence": { "type": "string" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "library_record_id": { "type": ["string", "null"] }
+  }
+}

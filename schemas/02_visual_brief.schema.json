@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darkhorse.agency/schemas/02_visual_brief.schema.json",
+  "title": "Handoff 02 -> 04: Visual brief (Strategist -> Designer)",
+  "allOf": [{ "$ref": "common.schema.json#/$defs/envelope" }],
+  "type": "object",
+  "required": ["concepts", "palette", "formats"],
+  "properties": {
+    "concepts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["concept_id", "name", "subject", "mood", "composition", "typography"],
+        "properties": {
+          "concept_id": { "type": "string", "pattern": "^C[0-9]+$" },
+          "name": { "type": "string" },
+          "subject": { "type": "string" },
+          "mood": { "type": "string" },
+          "composition": { "type": "string" },
+          "typography": { "type": "string" },
+          "overlay_zones": { "type": "string", "description": "Where text will be composited; keep this area visually calm" },
+          "per_format_notes": {
+            "type": "object",
+            "properties": {
+              "1x1": { "type": "string" },
+              "4x5": { "type": "string" },
+              "9x16": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "required": ["primary", "secondary"],
+      "properties": {
+        "primary": { "$ref": "common.schema.json#/$defs/hex" },
+        "secondary": { "$ref": "common.schema.json#/$defs/hex" },
+        "accent": { "$ref": "common.schema.json#/$defs/hex" }
+      }
+    },
+    "formats": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "common.schema.json#/$defs/format_key" }
+    },
+    "learnings_applied": { "type": "array", "items": { "type": "string" } },
+    "revision_notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

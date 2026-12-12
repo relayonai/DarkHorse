@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261211_nyk-bos",
+  "game_id": "2026-12-11_NYK@BOS",
+  "timestamp": "2026-12-12T03:44:10Z",
+  "status": "ok",
+  "producer": "agent_03_voice",
+  "revision_cycle": 0,
+  "variant_ids": [
+    "A1",
+    "A2",
+    "A3"
+  ],
+  "copy_variants": [
+    {
+      "copy_id": "A1",
+      "angle_id": "A1",
+      "hook": "He really said goodnight in Boston 🤫",
+      "hook_alternates": [
+        "Boston, it's past your bedtime",
+        "Garden went SILENT"
+      ],
+      "caption": "He really said goodnight in Boston 🤫\n\nMarcus Hale: 44 points. Career high. Step-back three with 4.1 seconds left in OT to seal it, 118-115.\n\nTD Garden had nothing to say after that one.\n\nWhere does this rank among Hale's best games? 👇",
+      "hashtags": [
+        "#Knicks",
+        "#NewYorkForever",
+        "#NBA",
+        "#Celtics",
+        "#MarcusHale",
+        "#NBATwitter",
+        "#Clutch"
+      ],
+      "overlay": {
+        "headline": "GOODNIGHT, BOSTON",
+        "stat_line": "44 PTS • CAREER HIGH • OT DAGGER"
+      },
+      "facts_used": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F6"
+      ],
+      "self_score": 8.2
+    },
+    {
+      "copy_id": "A2",
+      "angle_id": "A2",
+      "hook": "44. In Boston. In OT. Read that again.",
+      "hook_alternates": [
+        "Career high on the road. In THAT building.",
+        "The stat line is the trash talk"
+      ],
+      "caption": "44. In Boston. In OT. Read that again. 📈\n\nMarcus Hale tonight:\n44 PTS (career high)\n9 REB\n7 AST\n7-12 from three\n\nKnicks win 118-115 and the box score is doing all the talking.\n\nDrop your Hale prop slip if you cashed 💸",
+      "hashtags": [
+        "#Knicks",
+        "#NewYorkForever",
+        "#NBA",
+        "#Celtics",
+        "#MarcusHale",
+        "#FantasyBasketball",
+        "#NBAStats"
+      ],
+      "overlay": {
+        "headline": "READ THAT AGAIN",
+        "stat_line": "44 PTS • 9 REB • 7 AST • 7-12 3PT"
+      },
+      "facts_used": [
+        "F1",
+        "F2",
+        "F3",
+        "F5"
+      ],
+      "self_score": 7.6
+    },
+    {
+      "copy_id": "A3",
+      "angle_id": "A3",
+      "hook": "POV: you're a Celtics fan at 0:04.1 in OT",
+      "hook_alternates": [
+        "Celtics fans rn: 🧍",
+        "Nobody in green is okay right now"
+      ],
+      "caption": "POV: you're a Celtics fan at 0:04.1 in OT 🧍‍♂️\n\nMarcus Hale pulls up from 27 feet. Splash. 44 points, a career high, and a 118-115 Knicks win at the Garden.\n\nCeltics fans, we're listening… tag the friend who left early 😭",
+      "hashtags": [
+        "#Knicks",
+        "#NewYorkForever",
+        "#NBA",
+        "#Celtics",
+        "#MarcusHale",
+        "#NBATwitter",
+        "#Clutch"
+      ],
+      "overlay": {
+        "headline": "POV: 0:04.1 LEFT IN OT",
+        "stat_line": "HALE 44 • KNICKS 118-115"
+      },
+      "facts_used": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F6"
+      ],
+      "self_score": 8.5
+    }
+  ]
+}
