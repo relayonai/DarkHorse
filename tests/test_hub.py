@@ -20,6 +20,9 @@ ANSWERS = {
                            "visual_brief": content("02_visual_brief")},
     "voice": lambda: content("03_copy_variants"),
     "designer": lambda: RENDER_PLAN,
+    "inspector": lambda: {"images": [
+        {"image_id": f"{c}_{f}", "has_lettering": False, "has_realistic_face": False, "has_defects": False,
+         "matches_brief": True, "note": "", "focal_boxes": []} for c in ("C1", "C2") for f in ("1x1", "4x5", "9x16")]},
 }
 
 
@@ -52,7 +55,7 @@ def test_hub_run_parks_and_resumes_to_library(engine, blobs, cfg, clock, tmp_pat
         assert orch.run(rid)["state"] not in (state.FAILED,)        # parked, not failed
         played.append(answer(orch, hub, "A"))
         orch, brox, gw = build(engine, blobs, cfg, clock, hub, mailbox)  # a fresh process on resume
-    assert played == ["scout", "strategist", "voice", "designer", "judge"]
+    assert played == ["scout", "strategist", "voice", "designer", "inspector", "judge"]
     assert result == state.AWAITING_BROX_RESPONSE
 
     row = brox.outbox.get("DH-BROX-20261211-NYKBOS-C0")

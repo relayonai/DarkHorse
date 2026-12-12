@@ -20,6 +20,10 @@
           "prompt": { "type": "string" },
           "negative_prompt": { "type": "string" },
           "fal_request_id": { "type": "string" },
+          "placement": { "enum": ["top", "middle", "bottom"], "description": "Where the text goes on this image" },
+          "rerenders": { "type": "integer", "minimum": 0 },
+          "safe_fallback": { "type": "boolean", "description": "True when the concept was replaced by a subject-free backdrop" },
+          "problems": { "type": "array", "items": { "type": "string" }, "description": "What the image check still rejects" },
           "storage_path": { "type": "string" }
         }
       }

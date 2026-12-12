@@ -68,5 +68,7 @@ You have no other tools. Your built-in file, shell and web tools are disabled.
 3. Run the identities (points formula, line-score sum) on every row. Fix by re-scraping, never by editing numbers.
 4. Set `trigger_event` only if a threshold is actually crossed. If it isn't, return `trigger_event.type: "manual"`
    with a description, and the orchestrator will drop the run.
-5. Timestamps are UTC, ISO 8601.
+5. Timestamps are UTC, ISO 8601. Code replaces `fetched_at` with the real time of your scrape.
+   Code also compares `sources[]` with your tool calls: a page you did not scrape successfully is rejected, and at least two
+   sources from two different sites are required.
 6. Before returning, check yourself: does the payload validate? Do the identities hold? Is every source cited?

@@ -168,7 +168,8 @@ class AgentSettings:
     max_turns: int = 30
     output_retries: int = 1
     effort: dict[str, str] = field(default_factory=lambda: {
-        "scout": "low", "strategist": "high", "voice": "high", "designer": "medium", "judge": "medium"})
+        "scout": "low", "strategist": "high", "voice": "high", "designer": "medium", "inspector": "medium",
+        "judge": "medium"})
 
 
 @dataclass(frozen=True)
@@ -195,12 +196,15 @@ class PipelineConfig:
     stat_font: str = "assets/fonts/Oswald.ttf"
     stat_weight: str = "SemiBold"
     min_contrast: float = 4.5
+    max_text_height: float = 0.32     # headline + stat line, as a share of the image height
     fal_routes: dict[str, FalRoute] = field(default_factory=lambda: {
         "cinematic_scene": FalRoute("fal-ai/flux-pro/v1.1", "fal-ai/flux/dev")})
     fal_generation_sizes: dict[str, tuple[int, int]] = field(default_factory=lambda: {
         "1x1": (1088, 1088), "4x5": (1088, 1360), "9x16": (1088, 1936)})
     fal_timeout_seconds: int = 180
-    max_rerenders: int = 2
+    max_rerenders: int = 2            # extra tries when Fal.ai fails
+    vision_qc: bool = True            # Agent 04b looks at every background
+    max_vision_rerenders: int = 3     # extra tries when the image itself is bad
 
 
 def load_pipeline_config(path: str | Path = "config/pipeline.yaml", root: str | Path | None = None) -> PipelineConfig:
@@ -233,10 +237,13 @@ def load_pipeline_config(path: str | Path = "config/pipeline.yaml", root: str | 
         stat_font=str(root / ty.get("stat_font", defaults.stat_font)),
         stat_weight=ty.get("stat_weight", "SemiBold"),
         min_contrast=float(ty.get("min_contrast", 4.5)),
+        max_text_height=float(ty.get("max_text_height", 0.32)),
         fal_routes=routes or defaults.fal_routes,
         fal_generation_sizes=sizes or defaults.fal_generation_sizes,
         fal_timeout_seconds=int(fal.get("timeout_seconds", 180)),
         max_rerenders=int(fal.get("max_rerenders", 2)),
+        vision_qc=bool(fal.get("vision_qc", True)),
+        max_vision_rerenders=int(fal.get("max_vision_rerenders", 3)),
     )
 
 

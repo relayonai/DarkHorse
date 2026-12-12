@@ -2,9 +2,12 @@
 re-prompts), then runs the deterministic side effects (rendering, email, storage) in code."""
 from __future__ import annotations
 
+import io
 import os
 from datetime import datetime
 from typing import Any
+
+from PIL import Image
 
 from .. import checks
 from ..agent05 import Decision, build_request, consolidate, decide, fallback_decision
@@ -14,8 +17,9 @@ from ..config import PipelineConfig
 from ..contracts import content_schema, errors_for, output_schema, property_schema
 from ..db import utcnow
 from ..memory import query_learnings
+from ..payload_store import load_payload, save_payload
 from ..storage import BlobStore
-from ..visual import Renderer, compose_variants, render_backgrounds
+from ..visual import Renderer, compose_variants, render_backgrounds, text_zones
 from .runtime import AgentCall, AgentRunner, run_validated
 
 
@@ -28,9 +32,12 @@ def iso(dt: datetime) -> str:
 FIRECRAWL_TOOLS = ("firecrawl_search", "firecrawl_map", "firecrawl_scrape")
 
 
+FIRECRAWL_MCP = "firecrawl-mcp@3.43.1"     # pinned: an unpinned npx would run whatever was published last
+
+
 def firecrawl_mcp() -> dict[str, Any]:
     """External Firecrawl MCP server (stdio). Needs FIRECRAWL_API_KEY and Node.js on the host."""
-    return {"firecrawl": {"type": "stdio", "command": "npx", "args": ["-y", "firecrawl-mcp"],
+    return {"firecrawl": {"type": "stdio", "command": "npx", "args": ["-y", FIRECRAWL_MCP],
                           "env": {"FIRECRAWL_API_KEY": os.environ.get("FIRECRAWL_API_KEY", "")}}}
 
 
@@ -48,7 +55,7 @@ class Stages:
                 "variant_ids": variant_ids or []}
 
     def _run(self, call: AgentCall, validate) -> dict:
-        return run_validated(self.runner, call, validate, self.cfg.agents.output_retries).data
+        return run_validated(self.runner, call, lambda d, _: validate(d), self.cfg.agents.output_retries).data
 
     def _web_tools(self) -> tuple[dict, list[str]]:
         allowed: list[str] = []
@@ -68,14 +75,19 @@ class Stages:
         def full(data):
             return {**env, **data}
 
-        def validate(data):
+        def validate(data, tool_calls):
             errs = errors_for("01_game_data", full(data))
-            return errs or checks.game_data(full(data))
+            if errs:
+                return errs
+            return checks.game_data(full(data)) + (checks.scraped_sources(data, tool_calls) if tool_calls is not None else [])
 
-        data = self._run(AgentCall(
+        result = run_validated(self.runner, AgentCall(
             "scout", "Collect and verify the game data for this game (run stage 01).",
             {"game_id": run["game_id"], "trigger_hint": trigger.get("hint"), "source_urls": trigger.get("source_urls", [])},
-            content_schema("01_game_data"), servers, allowed), validate)
+            content_schema("01_game_data"), servers, allowed), validate, self.cfg.agents.output_retries)
+        data, times = result.data, checks.scrape_times(result.tool_calls or [])
+        for source in data["sources"]:           # the agent has no clock: use the time of the scrape itself
+            source["fetched_at"] = times.get(checks.page_key(source["url"])) or source["fetched_at"]
         return full(data)
 
     # --- 02 Strategist ------------------------------------------------------------------------
@@ -89,25 +101,29 @@ class Stages:
         def payloads(data):
             return {**env, **data["copy_brief"]}, {**env, **data["visual_brief"]}
 
-        def validate(data):
+        def validate(data, tool_calls):
             if not isinstance(data.get("copy_brief"), dict) or not isinstance(data.get("visual_brief"), dict):
                 return ["output needs copy_brief and visual_brief objects"]
             cb, vb = payloads(data)
             errs = errors_for("02_copy_brief", cb) + errors_for("02_visual_brief", vb)
             if errs:
                 return errs
-            errs = checks.copy_brief(cb) + checks.visual_brief(vb)
+            errs = checks.copy_brief(cb) + checks.visual_brief(vb, [a["angle_id"] for a in cb["angles"]])
+            if tool_calls is not None:
+                errs += checks.scraped_facts(cb, {s["url"] for s in game["sources"]}
+                                             | {c["url"] for c in tool_calls if c.get("completed") and c.get("url")
+                                                and c["tool"].endswith("scrape")})
             if len(cb["angles"]) != self.cfg.n_angles:
                 errs.append(f"need exactly {self.cfg.n_angles} angles, got {len(cb['angles'])}")
             if len(vb["concepts"]) != self.cfg.n_concepts:
                 errs.append(f"need exactly {self.cfg.n_concepts} concepts, got {len(vb['concepts'])}")
             return errs
 
-        data = self._run(AgentCall(
+        data = run_validated(self.runner, AgentCall(
             "strategist", f"Write the copy brief and the visual brief for this game (run stage 02, revision cycle {cycle}). "
             f"Exactly {self.cfg.n_angles} angles and {self.cfg.n_concepts} visual concepts.",
             {"game_data": game, "learnings": query_learnings(self.engine, min_confidence=0.6),
-             "revision_notes": revision_notes}, schema, servers, allowed), validate)
+             "revision_notes": revision_notes}, schema, servers, allowed), validate, self.cfg.agents.output_retries).data
         cb, vb = payloads(data)
         return cb, vb, data.get("storyline_type", "general")
 
@@ -127,18 +143,62 @@ class Stages:
 
     # --- 04 Designer --------------------------------------------------------------------------
     def designer(self, run: dict, cycle: int, visual: dict, copy: dict) -> dict:
-        plan = self._run(AgentCall(
-            "designer", f"Write the render plan for every visual concept (run stage 04, revision cycle {cycle}). "
-            "Backgrounds must be text-free; text is composited by code afterwards.",
-            {"visual_brief": visual, "overlays": [{"copy_id": c["copy_id"], **c["overlay"]} for c in copy["copy_variants"]],
-             "routes": list(self.cfg.fal_routes)},
-            output_schema("04_render_plan")),
-            lambda d: errors_for("04_render_plan", d) or checks.render_plan(d, visual))
-        run_dir = f"runs/{run['run_id']}/c{cycle}"
-        backgrounds = render_backgrounds(plan, self.cfg, self.renderer, self.blobs, run_dir)
-        variants = compose_variants(plan, copy["copy_variants"], backgrounds, self.cfg, self.blobs, run_dir)
+        serves = {c["concept_id"]: c["angle_ids"] for c in visual["concepts"]}
+        overlays = {cid: [c["overlay"] for c in copy["copy_variants"] if c["copy_id"] in angles]
+                    for cid, angles in serves.items()}
+        rid = run["run_id"]
+        plan = load_payload(self.engine, rid, "04_plan", cycle)      # a resumed stage keeps its plan and its images
+        if not plan:
+            plan = self._run(AgentCall(
+                "designer", f"Write the render plan for every visual concept (run stage 04, revision cycle {cycle}). "
+                "Backgrounds must be text-free; text is composited by code afterwards.",
+                {"visual_brief": visual, "overlays": overlays,
+                 "text_zones_percent": {cid: text_zones(o, self.cfg) for cid, o in overlays.items()},
+                 "routes": list(self.cfg.fal_routes)},
+                output_schema("04_render_plan")),
+                lambda d: errors_for("04_render_plan", d) or checks.render_plan(d, visual))
+            save_payload(self.engine, rid, "04_plan", cycle, plan, now=self.now)
+        run_dir = f"runs/{rid}/c{cycle}"
+        inspect = (lambda items: self.inspect(items, visual, overlays)) if self.cfg.vision_qc else None
+        backgrounds = render_backgrounds(plan, self.cfg, self.renderer, self.blobs, run_dir, inspect=inspect,
+                                         overlays=overlays, palette=visual["palette"])
+        variants = compose_variants(plan, copy["copy_variants"], backgrounds, self.cfg, self.blobs, run_dir, serves)
+        if sum(v["qc"]["passed"] for v in variants) < 3:
+            save_payload(self.engine, rid, "04_plan", cycle, {}, now=self.now)      # a retry starts from a new plan
+            raise RuntimeError("fewer than 3 variants passed QC: " + "; ".join(
+                f"{b['concept_id']}_{b['format']}: {', '.join(b['problems'])}" for b in backgrounds if b["problems"]))
         return {**self.envelope(run, "agent_04_designer", cycle, [v["variant_id"] for v in variants]),
                 "backgrounds": backgrounds, "variants": variants}
+
+    def inspect(self, items: list[dict], visual: dict, overlays: dict[str, list[dict]]) -> dict[str, dict]:
+        """Agent 04b looks at the rendered backgrounds and reports what is in them."""
+        subjects = {c["concept_id"]: c["subject"] for c in visual["concepts"]}
+        ids = [i["image_id"] for i in items]
+        images = []
+        for i in items:
+            img = Image.open(io.BytesIO(self.blobs.get(i["path"]))).convert("RGB")
+            img.thumbnail((1568, 1568))
+            buf = io.BytesIO()
+            img.save(buf, "JPEG", quality=90)
+            images.append((i["image_id"], buf.getvalue()))
+
+        def validate(d):
+            errs = errors_for("04_inspection", d)
+            if errs:
+                return errs
+            got = [v["image_id"] for v in d["images"]]
+            errs = [] if sorted(got) == sorted(ids) else [f"need exactly one entry per image {ids}, got {got}"]
+            return errs + [f"{v['image_id']}: box {f['box']} must be [left, top, right, bottom]" for v in d["images"]
+                           for f in v["focal_boxes"] if f["box"][0] >= f["box"][2] or f["box"][1] >= f["box"][3]]
+
+        data = self._run(AgentCall(
+            "inspector", f"Check these {len(ids)} rendered backgrounds before text is added.",
+            {"images": [{"image_id": i["image_id"],
+                         "expected": ("an empty abstract arena backdrop without people" if i["safe_fallback"]
+                                      else subjects[i["concept_id"]]),
+                         "headlines": [o["headline"] for o in overlays[i["concept_id"]]]} for i in items]},
+            output_schema("04_inspection"), images=images), validate)
+        return {v["image_id"]: v for v in data["images"]}
 
     # --- 05 Judge, Phase A --------------------------------------------------------------------
     def judge_request(self, run: dict, cycle: int, game: dict, brief: dict, copy: dict, stage04: dict) -> dict:

@@ -5,16 +5,23 @@ so every number on an image is exactly the number in the copy.
 """
 from __future__ import annotations
 
+import hashlib
 import io
+import json
+import logging
 import random
+import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from .config import PipelineConfig
+from .config import FalRoute, PipelineConfig
 from .storage import BlobStore
+
+log = logging.getLogger("darkhorse.visual")
 
 
 # --- rendering ---------------------------------------------------------------------------------
@@ -31,6 +38,23 @@ class Renderer(Protocol):
         """Return (image bytes, provider request id)."""
 
 
+def _pause(seconds: float) -> None:
+    time.sleep(seconds)
+
+
+def _download(url: str, tries: int = 3) -> bytes:
+    """Fetch a finished image. The render is already paid for, so retry the download, not the render."""
+    for attempt in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as resp:
+                return resp.read()
+        except OSError as exc:                     # URLError, HTTPError, resets and timeouts
+            if attempt == tries:
+                raise RenderError(f"fal image download failed: {exc}", transient=True) from exc
+            _pause(2 * attempt)
+    raise AssertionError("unreachable")
+
+
 class FalRenderer:
     """Fal.ai via fal-client (reads FAL_KEY)."""
 
@@ -39,6 +63,7 @@ class FalRenderer:
 
     def render(self, model_id, prompt, negative_prompt, size, seed):
         import fal_client
+        import httpx
 
         args: dict[str, Any] = {"prompt": prompt, "image_size": {"width": size[0], "height": size[1]},
                                 "seed": seed, "num_images": 1}
@@ -52,12 +77,13 @@ class FalRenderer:
             raise RenderError(f"fal http {exc.status_code}", transient=exc.status_code in (408, 429) or exc.status_code >= 500) from exc
         except fal_client.FalClientTimeoutError as exc:
             raise RenderError("fal timeout", transient=True) from exc
+        except (fal_client.FalClientError, httpx.HTTPError) as exc:
+            raise RenderError(f"fal connection: {type(exc).__name__}: {exc}", transient=True) from exc
         try:
             url = result["images"][0]["url"]
         except (KeyError, IndexError, TypeError) as exc:
             raise RenderError("fal returned no image", transient=True) from exc
-        with urllib.request.urlopen(url, timeout=60) as resp:
-            return resp.read(), (ids[0] if ids else None)
+        return _download(url), (ids[0] if ids else None)
 
 
 class FakeRenderer:
@@ -171,51 +197,106 @@ def _wrap(draw, text: str, font, max_w: int, max_lines: int) -> list[str] | None
     return lines if len(lines) <= max_lines and all(draw.textlength(ln, font=font) <= max_w for ln in lines) else None
 
 
-def compose_overlay(background: Image.Image, headline: str, stat_line: str | None, fmt: str,
-                    typography: dict[str, Any], cfg: PipelineConfig) -> Composite:
-    img = background.convert("RGB").copy()
-    W, H = img.size
-    sz = cfg.safe_zones[fmt]
-    max_w = W - 2 * sz["side"]
-    text_rgb, accent_rgb = hex_rgb(typography["text_color"]), hex_rgb(typography["accent_color"])
+@dataclass
+class TextLayout:
+    lines: list[str]
+    stat_line: str | None
+    hfont: Any
+    sfont: Any
+    ink: list[tuple[int, int]]            # per headline line: pixels above and below the baseline
+    stat_ink: tuple[int, int]
+    size: int
+    leading: int
+    gap: int
+    bar_h: int
+    width: int
+    height: int
+
+
+def _ink(font, text: str) -> tuple[int, int]:
+    _, top, _, bottom = font.getbbox(text, anchor="ls")
+    return -top, max(bottom, 0)
+
+
+def layout_text(headline: str, stat_line: str | None, fmt: str, typography: dict[str, Any],
+                cfg: PipelineConfig) -> TextLayout:
+    """Largest headline (max 2 lines) + stat line that fits the safe width and `max_text_height`."""
+    W, H = cfg.formats[fmt]
+    max_w = W - 2 * cfg.safe_zones[fmt]["side"]
     if typography.get("uppercase", True):
         headline, stat_line = headline.upper(), (stat_line.upper() if stat_line else stat_line)
-    draw = ImageDraw.Draw(img)
-
-    size, lines, hfont = int(W * 0.13), None, None
-    while size >= 24:
+    draw = ImageDraw.Draw(Image.new("L", (1, 1)))
+    for size in range(int(W * 0.13), 23, -4):
         hfont = _font(cfg.headline_font, size)
         lines = _wrap(draw, headline, hfont, max_w, 2)
-        if lines:
-            break
-        size -= 4
-    if not lines:
-        raise ValueError(f"headline does not fit the {fmt} safe area: {headline!r}")
-    asc, desc = hfont.getmetrics()
-    line_h = int((asc + desc) * 0.95)
-    ssize, sfont = max(int(size * 0.38), 18), None
-    if stat_line:
-        while ssize >= 14:
-            sfont = _font(cfg.stat_font, ssize, cfg.stat_weight)
-            if draw.textlength(stat_line, font=sfont) <= max_w:
-                break
-            ssize -= 2
-    s_asc, s_desc = sfont.getmetrics() if stat_line else (0, 0)
-    gap, bar_h = int(size * 0.22), max(int(size * 0.06), 4)
-    head_h = line_h * (len(lines) - 1) + asc + desc
-    block_h = head_h + ((gap + bar_h + gap + s_asc + s_desc) if stat_line else 0)
+        if not lines:
+            continue
+        sfont, stat_ink = None, (0, 0)
+        if stat_line:
+            for ssize in range(max(int(size * 0.38), 18), 13, -2):
+                sfont = _font(cfg.stat_font, ssize, cfg.stat_weight)
+                if draw.textlength(stat_line, font=sfont) <= max_w:
+                    break
+            stat_ink = _ink(sfont, stat_line)
+        ink = [_ink(hfont, ln) for ln in lines]
+        leading, gap, bar_h = int(size * 0.2), int(size * 0.26), max(int(size * 0.06), 4)
+        height = sum(map(sum, ink)) + leading * (len(lines) - 1) + (2 * gap + bar_h + sum(stat_ink) if stat_line else 0)
+        if height > cfg.max_text_height * H:
+            continue
+        width = max([int(draw.textlength(ln, font=hfont)) for ln in lines]
+                    + ([int(draw.textlength(stat_line, font=sfont))] if stat_line else []))
+        return TextLayout(lines, stat_line, hfont, sfont, ink, stat_ink, size, leading, gap, bar_h, width, height)
+    raise ValueError(f"headline does not fit the {fmt} safe area: {headline!r}")
 
-    place = typography.get("placement", "bottom")
-    top = {"top": sz["top"], "middle": (H - block_h) // 2}.get(place, H - sz["bottom"] - block_h)
-    block_w = max(int(draw.textlength(ln, font=hfont)) for ln in lines)
-    if stat_line:
-        block_w = max(block_w, int(draw.textlength(stat_line, font=sfont)))
-    left = (W - block_w) // 2
-    bbox = (left, top, left + block_w, top + block_h)
+
+def text_box(layout: TextLayout, placement: str, fmt: str, cfg: PipelineConfig) -> tuple[int, int, int, int]:
+    W, H = cfg.formats[fmt]
+    sz = cfg.safe_zones[fmt]
+    top = {"top": sz["top"], "middle": (H - layout.height) // 2}.get(placement, H - sz["bottom"] - layout.height)
+    left = (W - layout.width) // 2
+    return left, top, left + layout.width, top + layout.height
+
+
+def text_zones(overlays: list[dict], cfg: PipelineConfig) -> dict[str, dict[str, list[int]]]:
+    """Per format, the vertical band (percent of the height) the tallest overlay covers at the top and at the bottom."""
+    zones: dict[str, dict[str, list[int]]] = {}
+    for fmt, (_, H) in cfg.formats.items():
+        boxes = {p: [text_box(layout_text(o["headline"], o.get("stat_line"), fmt, {}, cfg), p, fmt, cfg) for o in overlays]
+                 for p in ("top", "bottom")}
+        zones[fmt] = {p: [round(100 * min(b[1] for b in bs) / H), round(100 * max(b[3] for b in bs) / H)]
+                      for p, bs in boxes.items()}
+    return zones
+
+
+def choose_placement(overlays: list[dict], fmt: str, typography: dict[str, Any], focal_boxes: list[dict],
+                     cfg: PipelineConfig, max_cover: float = 0.1) -> str | None:
+    """Where every overlay fits without covering a focal subject: the designer's choice first. None: nowhere."""
+    W, H = cfg.formats[fmt]
+    preferred = typography.get("placement", "bottom")
+    layouts = [layout_text(o["headline"], o.get("stat_line"), fmt, typography, cfg) for o in overlays]
+
+    def covered(box, focal) -> float:
+        x0, y0, x1, y1 = (focal[0] * W / 100, focal[1] * H / 100, focal[2] * W / 100, focal[3] * H / 100)
+        area = max((x1 - x0) * (y1 - y0), 1)
+        return max(0, min(box[2], x1) - max(box[0], x0)) * max(0, min(box[3], y1) - max(box[1], y0)) / area
+
+    for place in [preferred] + [p for p in ("top", "bottom") if p != preferred]:
+        if all(covered(text_box(lay, place, fmt, cfg), f["box"]) <= max_cover for lay in layouts for f in focal_boxes):
+            return place
+    return None
+
+
+def compose_overlay(background: Image.Image, headline: str, stat_line: str | None, fmt: str,
+                    typography: dict[str, Any], cfg: PipelineConfig, placement: str | None = None) -> Composite:
+    img = background.convert("RGB").copy()
+    W, H = img.size
+    text_rgb, accent_rgb = hex_rgb(typography["text_color"]), hex_rgb(typography["accent_color"])
+    lay = layout_text(headline, stat_line, fmt, typography, cfg)
+    bbox = text_box(lay, placement or typography.get("placement", "bottom"), fmt, cfg)
 
     # scrim: darken/lighten behind the text until contrast passes (soft gradient, not a hard box)
     alpha, dark = 0, luminance(text_rgb) > 0.5
-    pad = int(size * 0.5)
+    pad = int(lay.size * 0.5)
     scrim_box = (0, max(bbox[1] - pad, 0), W, min(bbox[3] + pad, H))
     base = img
     while worst_case_contrast(img, bbox, text_rgb) < cfg.min_contrast and alpha < 235:
@@ -228,16 +309,17 @@ def compose_overlay(background: Image.Image, headline: str, stat_line: str | Non
     draw = ImageDraw.Draw(img)
     contrast = worst_case_contrast(img, bbox, text_rgb)
 
-    for i, ln in enumerate(lines):
-        draw.text(((W - draw.textlength(ln, font=hfont)) / 2, top + i * line_h), ln, font=hfont,
-                  fill=text_rgb, anchor="la")
-    if stat_line:
-        y = top + head_h + gap
-        bar_w = int(block_w * 0.25)
-        draw.rectangle(((W - bar_w) // 2, y, (W + bar_w) // 2, y + bar_h), fill=accent_rgb)
-        y += bar_h + gap
-        draw.text(((W - draw.textlength(stat_line, font=sfont)) / 2, y), stat_line, font=sfont,
-                  fill=text_rgb, anchor="la")
+    y = bbox[1]
+    for ln, (above, below) in zip(lay.lines, lay.ink):
+        draw.text(((W - draw.textlength(ln, font=lay.hfont)) / 2, y + above), ln, font=lay.hfont, fill=text_rgb, anchor="ls")
+        y += above + below + lay.leading
+    if lay.stat_line:
+        y += lay.gap - lay.leading
+        bar_w = int(lay.width * 0.25)
+        draw.rectangle(((W - bar_w) // 2, y, (W + bar_w) // 2, y + lay.bar_h), fill=accent_rgb)
+        y += lay.bar_h + lay.gap + lay.stat_ink[0]
+        draw.text(((W - draw.textlength(lay.stat_line, font=lay.sfont)) / 2, y), lay.stat_line, font=lay.sfont,
+                  fill=text_rgb, anchor="ls")
     return Composite(img, bbox, round(contrast, 2), alpha)
 
 
@@ -260,59 +342,147 @@ def png(img: Image.Image) -> bytes:
 
 # --- stage 04 assembly -------------------------------------------------------------------------
 
-def render_backgrounds(plan: dict, cfg: PipelineConfig, renderer: Renderer, blobs: BlobStore,
-                       run_dir: str) -> list[dict]:
-    """One text-free background per concept x format, shared seed per concept, fallback model on failure."""
-    out = []
-    for c in plan["concepts"]:
-        route = cfg.fal_routes.get(c["route"]) or next(iter(cfg.fal_routes.values()))
-        for fmt in cfg.formats:
-            prompt = f"{c['style_block']}. {c['compositions'][fmt]}"
-            neg = c["negative_prompt"] if route.supports_negative_prompt else None
-            if neg is None:   # models without negative prompts get the exclusions inline
-                prompt += f". No {c['negative_prompt']}."
-            data, req_id, model, last = None, None, route.model, None
-            models = [route.model] + ([route.fallback] if route.fallback else [])
-            for attempt in range(cfg.max_rerenders + 1):
-                model = models[min(attempt, len(models) - 1)] if attempt > 0 else models[0]
-                try:
-                    data, req_id = renderer.render(model, prompt, neg, cfg.fal_generation_sizes[fmt],
-                                                   c["seed"] + attempt * 7919)
-                    break
-                except RenderError as exc:
-                    last = exc
-                    if not exc.transient and model == models[-1]:
-                        break
-            if data is None:
-                raise RenderError(f"{c['concept_id']} {fmt}: {last}", transient=bool(last and last.transient))
+# Flux-class models have no negative prompt, and naming a thing ("no jersey numbers") makes them draw it. For those
+# models the exclusions are left out and this positive wording asks for the same result.
+CLEAN_SUFFIX = "All clothing, walls, floors and objects are plain, blank and unmarked"
+# Leaves room for the overlay, whose position the designer chose.
+FRAMING = {"top": "The whole subject, including head, raised hands and anything held, sits in the lower part of the frame; "
+                  "the upper part is empty, dark and calm",
+           "bottom": "The whole subject, including head, hands and anything held, sits in the upper part of the frame; "
+                     "the lower part is empty, dark and calm"}
+COLOR_NAMES = {"black": (0, 0, 0), "white": (255, 255, 255), "silver": (192, 196, 200), "grey": (110, 110, 110),
+               "red": (200, 16, 46), "wine red": (110, 20, 50), "orange": (245, 130, 38), "gold": (190, 150, 80),
+               "yellow": (253, 185, 39), "green": (0, 122, 51), "teal": (0, 120, 140), "sky blue": (100, 170, 220),
+               "royal blue": (0, 90, 180), "navy blue": (12, 35, 64), "purple": (85, 37, 130)}
+
+
+def color_name(value: str) -> str:
+    rgb = hex_rgb(value)
+    return min(COLOR_NAMES, key=lambda n: sum((a - b) ** 2 for a, b in zip(COLOR_NAMES[n], rgb)))
+
+
+def safe_prompt(palette: dict[str, str] | None) -> str:
+    """A subject-free backdrop for when a concept keeps coming out with lettering, faces or no room for text."""
+    p = palette or {}
+    main, second = color_name(p.get("primary", "#0C2340")), color_name(p.get("secondary", "#6E6E6E"))
+    return (f"Abstract arena backdrop, a smooth dark gradient of deep {main} with {second} accents, soft beams of light from "
+            f"above, drifting haze, polished hardwood floor fading into shadow, empty scene. {CLEAN_SUFFIX}.")
+
+
+def background_prompt(concept: dict, fmt: str, supports_negative: bool) -> tuple[str, str | None]:
+    parts = [concept["style_block"], concept["compositions"][fmt], FRAMING.get(concept["typography"].get("placement"), "")]
+    prompt = " ".join(p.rstrip(". ") + "." for p in parts if p)
+    return (prompt, concept["negative_prompt"]) if supports_negative else (f"{prompt} {CLEAN_SUFFIX}.", None)
+
+
+def _render_once(route: FalRoute, prompt: str, neg: str | None, size: tuple[int, int], seed: int, cfg: PipelineConfig,
+                 renderer: Renderer, blobs: BlobStore, run_dir: str, what: str) -> tuple[bytes, str, str]:
+    """Image bytes, model and request id. A finished render is stored, so a resumed stage never pays for it twice."""
+    key = hashlib.sha256(json.dumps([route.model, prompt, neg, list(size), seed]).encode()).hexdigest()[:16]
+    img_path, meta_path = f"{run_dir}/renders/{key}.img", f"{run_dir}/renders/{key}.json"
+    if blobs.exists(meta_path):
+        meta = json.loads(blobs.get(meta_path))
+        return blobs.get(img_path), meta["model_id"], meta["fal_request_id"]
+    models, last = [route.model] + ([route.fallback] if route.fallback else []), None
+    for attempt in range(cfg.max_rerenders + 1):
+        model = models[min(attempt, len(models) - 1)]
+        try:
+            data, req_id = renderer.render(model, prompt, neg, size, seed + attempt * 7919)
+        except RenderError as exc:
+            last = exc
+            if not exc.transient and model == models[-1]:
+                break
+            if exc.transient and attempt < cfg.max_rerenders:
+                _pause(2 * (attempt + 1))
+            continue
+        blobs.put(img_path, data)
+        blobs.put(meta_path, json.dumps({"model_id": model, "fal_request_id": req_id or ""}).encode(), "application/json")
+        return data, model, req_id or ""
+    raise RenderError(f"{what}: {last}", transient=bool(last and last.transient))
+
+
+def verdict_problems(v: dict) -> list[str]:
+    note = f" ({v['note']})" if v.get("note") else ""
+    return [label + note for label, bad in (
+        ("lettering drawn by the image model", v["has_lettering"]), ("realistic face", v["has_realistic_face"]),
+        ("visible defects", v["has_defects"]), ("works against the copy", not v["matches_brief"])) if bad]
+
+
+def render_backgrounds(plan: dict, cfg: PipelineConfig, renderer: Renderer, blobs: BlobStore, run_dir: str,
+                       inspect: Callable[[list[dict]], dict[str, dict]] | None = None,
+                       overlays: dict[str, list[dict]] | None = None, palette: dict[str, str] | None = None) -> list[dict]:
+    """One text-free background per concept x format, shared seed per concept, fallback model on failure.
+
+    `inspect` looks at the images ({image_id, path, concept_id, safe_fallback} -> verdict per image_id). Rejected images are
+    rendered again with a new seed; the last try is a subject-free backdrop. What is still wrong then stays in `problems`.
+    """
+    concepts = {c["concept_id"]: c for c in plan["concepts"]}
+    done: dict[tuple[str, str], dict] = {}
+    pending = [(cid, fmt) for cid in concepts for fmt in cfg.formats]
+    last_round = cfg.max_vision_rerenders + 1
+    for attempt in range(last_round + 1):
+        safe, batch = attempt == last_round, []
+        for cid, fmt in pending:
+            c = concepts[cid]
+            route = cfg.fal_routes.get("graphic_texture" if safe else c["route"]) or next(iter(cfg.fal_routes.values()))
+            prompt, neg = background_prompt(c, fmt, route.supports_negative_prompt)
+            if safe:
+                prompt = safe_prompt(palette)
+            seed = c["seed"] + attempt * 104729
+            data, model, req_id = _render_once(route, prompt, neg, cfg.fal_generation_sizes[fmt], seed, cfg,
+                                               renderer, blobs, run_dir, f"{cid} {fmt}")
             img = fit_exact(Image.open(io.BytesIO(data)), tuple(cfg.formats[fmt]))
-            path = blobs.put(f"{run_dir}/backgrounds/{c['concept_id']}_{fmt}.png", png(img), "image/png")
-            out.append({"concept_id": c["concept_id"], "format": fmt, "model_id": model, "seed": c["seed"],
-                        "prompt": prompt, "negative_prompt": c["negative_prompt"],
-                        "fal_request_id": req_id or "", "storage_path": path})
-    return out
+            path = blobs.put(f"{run_dir}/backgrounds/{cid}_{fmt}.png", png(img), "image/png")
+            done[cid, fmt] = {"concept_id": cid, "format": fmt, "model_id": model, "seed": seed, "prompt": prompt,
+                              "negative_prompt": c["negative_prompt"], "fal_request_id": req_id, "storage_path": path,
+                              "placement": c["typography"].get("placement", "bottom"), "rerenders": attempt,
+                              "safe_fallback": safe, "problems": []}
+            batch.append({"image_id": f"{cid}_{fmt}", "path": path, "concept_id": cid, "safe_fallback": safe})
+        if inspect is None:
+            break
+        verdicts = inspect(batch)
+        for cid, fmt in pending:
+            v, bg = verdicts[f"{cid}_{fmt}"], done[cid, fmt]
+            bg["problems"] = verdict_problems(v)
+            place = choose_placement((overlays or {}).get(cid, []), fmt, concepts[cid]["typography"], v["focal_boxes"], cfg)
+            if place:
+                bg["placement"] = place
+            else:
+                bg["problems"].append("no room for the text: it would cover " + ", ".join(f["what"] for f in v["focal_boxes"]))
+            if bg["problems"]:
+                log.info("background %s_%s rejected (try %d): %s", cid, fmt, attempt + 1, "; ".join(bg["problems"]))
+        pending = [key for key in pending if done[key]["problems"]]
+        if not pending:
+            break
+    return [done[cid, fmt] for cid in concepts for fmt in cfg.formats]
 
 
 def compose_variants(plan: dict, copy_variants: list[dict], backgrounds: list[dict], cfg: PipelineConfig,
-                     blobs: BlobStore, run_dir: str) -> list[dict]:
-    """Every copy variant on every concept, in all formats, with QC."""
+                     blobs: BlobStore, run_dir: str, serves: dict[str, list[str]] | None = None) -> list[dict]:
+    """Every copy variant on every concept made for it (`serves`: concept -> copy ids), in all formats, with QC."""
     bg = {(b["concept_id"], b["format"]): b for b in backgrounds}
     typo = {c["concept_id"]: c["typography"] for c in plan["concepts"]}
     variants, n = [], 0
     for cv in copy_variants:
         for c in plan["concepts"]:
+            if serves is not None and cv["copy_id"] not in serves[c["concept_id"]]:
+                continue
             n += 1
             vid = f"V{n}-{cv['copy_id']}-{c['concept_id']}"
             assets, checks = [], {"dimensions_exact": True, "text_in_safe_zone": True, "contrast_ratio_ok": True,
-                                  "stats_match_brief": True}
+                                  "stats_match_brief": True, "background_clean": True}
+            rerenders = 0
             for fmt, (w, h) in cfg.formats.items():
-                base = Image.open(io.BytesIO(blobs.get(bg[(c["concept_id"], fmt)]["storage_path"])))
+                back = bg[(c["concept_id"], fmt)]
+                base = Image.open(io.BytesIO(blobs.get(back["storage_path"])))
+                checks["background_clean"] = checks["background_clean"] and not back["problems"]
+                rerenders += back["rerenders"]
                 comp = compose_overlay(base, cv["overlay"]["headline"], cv["overlay"].get("stat_line"), fmt,
-                                       typo[c["concept_id"]], cfg)
+                                       typo[c["concept_id"]], cfg, back["placement"])
                 for k, ok in qc_checks(comp, fmt, cfg).items():
                     checks[k] = checks[k] and ok
                 path = blobs.put(f"{run_dir}/variants/{vid}_{fmt}.png", png(comp.image), "image/png")
                 assets.append({"format": fmt, "width": w, "height": h, "storage_path": path})
             variants.append({"variant_id": vid, "copy_id": cv["copy_id"], "concept_id": c["concept_id"],
-                             "assets": assets, "qc": {"passed": all(checks.values()), "checks": checks, "rerenders": 0}})
+                             "assets": assets, "qc": {"passed": all(checks.values()), "checks": checks, "rerenders": rerenders}})
     return variants

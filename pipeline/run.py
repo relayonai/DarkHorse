@@ -59,6 +59,12 @@ def build_live() -> tuple[Orchestrator, object]:
     return holder["o"], brox
 
 
+def clean_inspection(call) -> dict:
+    """Scripted Agent 04b: every image is fine."""
+    return {"images": [{"image_id": name, "has_lettering": False, "has_realistic_face": False, "has_defects": False,
+                        "matches_brief": True, "note": "", "focal_boxes": []} for name, _ in call.images]}
+
+
 def demo_runner():
     """Scripted agents that replay the worked example (examples/*.json)."""
     from .agents.runtime import ScriptedRunner
@@ -79,6 +85,7 @@ def demo_runner():
                                  "visual_brief": content("02_visual_brief")},
         "voice": lambda c: content("03_copy_variants"),
         "designer": lambda c: plan,
+        "inspector": clean_inspection,
         "judge": [lambda c: {"pre_scores": [{"variant_id": v, "copy_visual_fit": s, "readability": s,
                                              "learnings_alignment": s} for v, s in scores.items()],
                              "approaches": [{"variant_id": v, "approach": f"approach {v}", "visual_description": v}

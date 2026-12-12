@@ -14,12 +14,13 @@ agents:
   provider: claude
   model: claude-opus-5-5
   max_turns: 30
-  output_retries: 1      # re-prompts with the validation errors before a stage fails
+  output_retries: 2      # re-prompts with the validation errors before a stage fails
   effort:
     scout: low
     strategist: high
     voice: high
     designer: medium
+    inspector: medium    # Agent 04b, the image check
     judge: medium
 
 open_model:               # used when agents.provider is open_model
@@ -45,8 +46,11 @@ typography:
   stat_font: assets/fonts/Oswald.ttf
   stat_weight: SemiBold
   min_contrast: 4.5
+  max_text_height: 0.32  # headline + stat line, as a share of the image height
 
 fal:
   models_file: config/fal_models.yaml
   timeout_seconds: 180
-  max_rerenders: 2
+  max_rerenders: 2          # extra tries when Fal.ai fails
+  vision_qc: true           # Agent 04b checks every background (needs a model that can see images)
+  max_vision_rerenders: 3   # extra tries when an image has lettering, a face, defects or no room for text

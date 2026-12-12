@@ -10,6 +10,7 @@
   "concepts": [
     {
       "concept_id": "C1",
+      "angle_ids": ["A1", "A2", "A3"],
       "name": "Cold-Blooded",
       "subject": "Back-lit silhouette of a basketball player in a royal-blue and orange uniform, frozen at the top of a jump-shot follow-through, ball mid-air toward the rim",
       "mood": "Cinematic, quiet menace, the moment before the crowd goes silent",
@@ -24,6 +25,7 @@
     },
     {
       "concept_id": "C2",
+      "angle_ids": ["A1", "A2", "A3"],
       "name": "The Receipt",
       "subject": "Oversized crumpled paper receipt on a hardwood court floor, lit by a single spotlight, blank receipt lines for stats",
       "mood": "Petty, playful, internet-native",

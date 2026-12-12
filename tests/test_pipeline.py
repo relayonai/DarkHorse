@@ -16,6 +16,7 @@ from pipeline.contracts import ENVELOPE_FIELDS
 from pipeline.memory import library_records, query_learnings
 from pipeline.orchestrator import Orchestrator
 from pipeline.payload_store import load_payload
+from pipeline.run import clean_inspection
 from pipeline.visual import FakeRenderer
 
 from .conftest import EXAMPLES, ROOT
@@ -73,6 +74,7 @@ def world(engine, blobs, gateway, cfg, clock):
                                     "visual_brief": content("02_visual_brief")},
         "voice": lambda call: content("03_copy_variants"),
         "designer": lambda call: RENDER_PLAN,
+        "inspector": clean_inspection,
         "judge": [lambda call: phase_a(), lambda call: phase_b()],
     })
     holder = {}

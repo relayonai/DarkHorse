@@ -405,7 +405,8 @@ def build_summary(meta, orch, engine, blobs, gw, runner, renderer, warnings, out
         s["variants_rendered"] = [{"variant_id": v["variant_id"], "qc_passed": v["qc"]["passed"],
                                    "failed_checks": [k for k, ok in v["qc"]["checks"].items() if not ok]}
                                   for v in stage04["variants"]]
-        s["backgrounds"] = [{k: b[k] for k in ("concept_id", "format", "model_id", "fal_request_id")}
+        s["backgrounds"] = [{k: b[k] for k in ("concept_id", "format", "model_id", "fal_request_id", "placement", "rerenders",
+                                              "safe_fallback", "problems")}
                             for b in stage04["backgrounds"]]
     s["agent_calls"] = runner.calls
     s["agent_cost_usd"] = round(sum(c.get("cost_usd") or 0 for c in runner.calls), 4)
@@ -460,6 +461,10 @@ def render_markdown(s: dict) -> str:
     L += [f"- Fal.ai render failures: {len(r.get('render_failures', []))}"]
     L += [f"  - {a['model']} {a['size']}: {a.get('error')}" for a in r.get("render_failures", [])]
     L += [f"- Follow-up emails: {r.get('follow_up_emails', 0)}"]
+    redone = [b for b in s.get("backgrounds", []) if b["rerenders"]]
+    L += [f"- Backgrounds rejected by the image check and rendered again: {len(redone)}"]
+    L += [f"  - {b['concept_id']} {b['format']}: {b['rerenders']} re-render(s)"
+          + (", replaced by a plain backdrop" if b["safe_fallback"] else "") for b in redone]
     qc = [v for v in s.get("variants_rendered", []) if not v["qc_passed"]]
     L += [f"- Variants failing QC: {len(qc)}"] + [f"  - {v['variant_id']}: {', '.join(v['failed_checks'])}" for v in qc]
     L += [f"- Warnings logged: {len(s.get('warnings', []))}"] + [f"  - {w[:300]}" for w in s.get("warnings", [])[:15]]

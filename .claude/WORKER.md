@@ -19,6 +19,7 @@ When the Router writes `Call <call_id> is waiting for you`:
 3. Tools: Scout and Strategist may use the web only through `python scripts/hub.py search` and
    `python scripts/hub.py scrape <url> [--json-prompt ...]` (fresh fetch, with
    `FIRECRAWL_API_KEY=proxy-injected` in the cloud). Voice, Designer and Judge use no tools: work only from the context.
+   An `inspector` call (Agent 04b) goes to the Designer session: open the files listed under `images` in the call.
    Use nothing from other calls or other agents beyond what the context gives you.
 4. Never invent a number, quote or source. If you cannot get something, say so the way the role file says
    (for example `status: "partial"` with an `errors[]` entry).

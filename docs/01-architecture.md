@@ -110,6 +110,7 @@ if needed (`output_retries`), and then performs every side effect (rendering, em
 | 02 Strategist | `agents/02-strategist.md` | high | Firecrawl MCP (history) | copy + visual briefs | checks counts, verified must-include facts |
 | 03 Voice | `agents/03-voice.md` | high | none | copy variants | runs `fact_lock`, word and hashtag limits |
 | 04 Designer | `agents/04-designer.md` | medium | none | render plan | renders on Fal.ai, composites text, QC (`pipeline/visual.py`) |
+| 04b Inspector | `agents/04b-inspector.md` | medium | none (looks at images) | `04_inspection` | re-renders rejected backgrounds, moves text off the subject |
 | 05 Judge · A | `agents/05-judge.md` | medium | none | pre-scores + wording + context | consolidates 3 variations, sends the email (`pipeline/agent05.py`) |
 | 05 Judge · B | `agents/05-judge.md` | medium | none | validation + findings + diagnosis + learnings | follow-up or store report, decide, save winner |
 

@@ -57,18 +57,26 @@ Full specs: `docs/02-skills.md#agent-02`.
   - `storyline_type` is a short category used to file learnings (e.g. `rivalry_road_win`, `career_high`, `buzzer_beater`).
   - The copy brief has exactly `N_ANGLES` angles (default 3), each clearly different in emotional register,
     for example hype, stat-shock and POV/rival-reaction.
+  - IDs are fixed formats: angles `A1`, `A2`, `A3`; concepts `C1`, `C2`.
+  - Each concept lists `angle_ids`: the angles whose message the image supports. Code pairs copy and image only that way, and
+    every angle needs at least one concept. A winning team's celebration never carries an angle about the losing team.
   - The visual brief has exactly `N_CONCEPTS` concepts (default 2), visually far apart (for example cinematic
     single-subject vs. typographic/meme graphic).
 - Code checks the schemas, the counts, and that every `must_include` fact is verified. Failures come back to you to fix.
 
 ## 7. Rules & quality bar
 1. Only facts with `verified: true` may be in `must_include`. Mark a fact unverified if one source is missing it.
+   A verified fact cites pages that Agent 01 or you **scraped** in this run; code checks this against the tool calls. A search
+   result snippet is not a source: scrape the page and read the number there, or set `verified: false`.
+   `statement` holds only the fact, because it is published with the post. Notes such as "don't call it a home win" go in
+   the angle's `direction`.
 2. Each angle names a `target_segment` from the panel (`knicks_fans`-style team segments, `casual_fans`,
    `stats_fantasy`, `meme_culture`). Together, the angles must cover the losing fanbase too.
 3. Visual concepts never ask for text, numbers or logos in the generated image. Text is composited
    later, so reserve an `overlay_zones` area.
 4. Visual subjects are stylized and generic: describe a player by uniform colors and action, not by
-   resemblance to a real person.
+   resemblance to a real person. Prefer a lone figure from behind, a silhouette, or objects and places (ball, rim, empty
+   court, trophy): image models put lettering on chests, banners and signs, and those images are thrown away.
 5. Apply learnings with confidence ≥ 0.6, and list them in `learnings_applied`. Don't let learnings collapse
    all angles into one formula: keep at least one exploratory angle per run.
 6. In a revision cycle, address every judge note explicitly in `revision_notes`, and change the losing

@@ -24,7 +24,7 @@
   with safe zones and contrast scrims, code QC, Agent 05 consolidation/decision logic, learnings memory, content library,
   orchestrator with revision cycles, follow-ups, timeouts, fallbacks and crash resume, CLI.
 - **Still to do (needs keys):** first live runs with Claude, Firecrawl and Fal.ai. Check the Fal.ai model IDs, and confirm
-  the structured-output schemas are accepted. Vision QC of rendered images by Agent 04 is not built yet (code QC only).
+  the structured-output schemas are accepted.
 - **Live-run prep (2026-12-12):** `scripts/live_run.py` runs one game with real Claude agents, Firecrawl and Fal.ai on
   local SQLite and files, with the fake email gateway and a simulated, clearly labelled Brox AI reply (nothing is
   emailed). `--preflight` checks the key, Firecrawl and the Agent SDK; `--offline` tests the script without keys.
@@ -39,6 +39,11 @@
     search, map and scrape.
   - Inside a Claude Code session, the Agent SDK's CLI inherited the host session's credentials and ignored
     `ANTHROPIC_API_KEY`. `ClaudeAgentRunner` now hides `CLAUDECODE`/`CLAUDE_CODE_*`/`CLAUDE_SESSION_*` from the CLI.
+  - The first full run (SAS@BOS) passed QC with a generated "30" jersey, "HAMMER" lettering and a fake signature. Flux has no
+    negative prompt, and the inlined "No text, jersey numbers..." made it draw them. Exclusions are no longer sent to such
+    models, Agent 04b (`agents/04b-inspector.md`) checks every background, and bad ones are re-rendered, then replaced.
+  - Concepts now list the copy angles they serve (`angle_ids`), so a celebration image is no longer paired with losing-fan copy.
+  - Sources and verified facts are compared with the audited scrapes; `fetched_at` is the real scrape time.
 - Start runs by hand for a finished game (`python -m pipeline.run start --game-id ...`).
 - Defaults: 3 angles × 2 concepts, threshold 7.0, no revision loop yet (best variant ships).
 - Run 10 past games. Review every output by hand (accuracy, voice, visuals, Brox AI reports and their extraction).

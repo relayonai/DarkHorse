@@ -11,9 +11,10 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["concept_id", "name", "subject", "mood", "composition", "typography"],
+        "required": ["concept_id", "angle_ids", "name", "subject", "mood", "composition", "typography"],
         "properties": {
           "concept_id": { "type": "string", "pattern": "^C[0-9]+$" },
+          "angle_ids": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Copy angles (A1, A2, ...) whose message this image supports. Only these are paired with it" },
           "name": { "type": "string" },
           "subject": { "type": "string" },
           "mood": { "type": "string" },

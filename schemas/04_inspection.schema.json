@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darkhorse.agency/schemas/04_inspection.schema.json",
+  "title": "Agent 04b output: what the image check saw in each background. Code decides what to re-render",
+  "type": "object",
+  "required": ["images"],
+  "properties": {
+    "images": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["image_id", "has_lettering", "has_realistic_face", "has_defects", "matches_brief", "note", "focal_boxes"],
+        "properties": {
+          "image_id": { "type": "string" },
+          "has_lettering": { "type": "boolean" },
+          "has_realistic_face": { "type": "boolean" },
+          "has_defects": { "type": "boolean" },
+          "matches_brief": { "type": "boolean" },
+          "note": { "type": "string" },
+          "focal_boxes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["what", "box"],
+              "properties": {
+                "what": { "type": "string" },
+                "box": {
+                  "type": "array",
+                  "description": "[left, top, right, bottom] in percent of the image size",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": { "type": "number", "minimum": 0, "maximum": 100 }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
