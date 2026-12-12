@@ -30,6 +30,7 @@ meme/culture-heavy brand voice.
 | 6 | Worked example (raw data → 6 variants → 3 variations emailed → Brox AI report → library) | [`docs/05-worked-example.md`](docs/05-worked-example.md) · [`examples/`](examples/) |
 | 7 | Roadmap, risks, open questions | [`docs/06-roadmap.md`](docs/06-roadmap.md) |
 | 8 | Run the agents on open-source models (Modal) instead of Claude | [`docs/07-open-models.md`](docs/07-open-models.md) |
+| 9 | Interactive pipeline UI: the five agents, the run states and every skill (open in a browser) | [`docs/pipeline-ui.html`](docs/pipeline-ui.html) |
 
 ## Code (Phase 0: Brox AI email channel · Phase 1: orchestrator and agents)
 
