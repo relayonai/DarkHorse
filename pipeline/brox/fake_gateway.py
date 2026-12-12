@@ -93,3 +93,50 @@ class FakeGateway:
 
     def last_sent(self) -> EmailMessage:
         return self.sent_log[-1]
+
+
+class FileFakeGateway(FakeGateway):
+    """FakeGateway saved to a JSON file after every change, so a run parked between processes (HubRunner)
+    keeps its threads. Still sends nothing anywhere."""
+
+    def __init__(self, path, rewrite_message_ids: bool = False):
+        import base64
+        import json
+        from pathlib import Path
+
+        super().__init__(rewrite_message_ids)
+        self.path = Path(path)
+        if self.path.exists():
+            d = json.loads(self.path.read_text())
+            self._ids = itertools.count(d["next_id"])
+            self.messages = {pid: _Stored(base64.b64decode(m["raw"]), m["thread_id"], m["folder"], set(m["labels"]))
+                             for pid, m in d["messages"].items()}
+
+    def _save(self) -> None:
+        import base64
+        import json
+
+        nxt = next(self._ids)
+        self._ids = itertools.count(nxt)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps({"next_id": nxt, "messages": {
+            pid: {"raw": base64.b64encode(st.raw).decode(), "thread_id": st.thread_id, "folder": st.folder,
+                  "labels": sorted(st.labels)} for pid, st in self.messages.items()}}))
+
+    def send(self, email):
+        receipt = super().send(email)
+        self._save()
+        return receipt
+
+    def add_label(self, provider_message_id, label):
+        super().add_label(provider_message_id, label)
+        self._save()
+
+    def deliver(self, **kw):
+        pid = super().deliver(**kw)
+        self._save()
+        return pid
+
+    def last_sent_raw(self) -> bytes | None:
+        sent = [st for st in self.messages.values() if st.folder == "sent"]
+        return sent[-1].raw if sent else None

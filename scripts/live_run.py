@@ -33,9 +33,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from pipeline import state  # noqa: E402
-from pipeline.agents.runtime import AgentCall, AgentResult, ClaudeAgentRunner  # noqa: E402
+from pipeline.agents.runtime import AgentCall, AgentResult, ClaudeAgentRunner, HubRunner, PendingAgentCall  # noqa: E402
 from pipeline.agents.stages import Stages  # noqa: E402
-from pipeline.brox.fake_gateway import FakeGateway  # noqa: E402
+from pipeline.brox.fake_gateway import FakeGateway, FileFakeGateway  # noqa: E402
 from pipeline.brox.gateway import Attachment  # noqa: E402
 from pipeline.brox.render import SCORE_COLUMNS  # noqa: E402
 from pipeline.brox.service import build_service  # noqa: E402
@@ -59,8 +59,9 @@ log = logging.getLogger("darkhorse.live")
 class RecordingRunner:
     """Wraps the real agent runner and records every call: agent, phase, re-prompt, cost, turns, time, error."""
 
-    def __init__(self, inner):
-        self.inner, self.calls = inner, []
+    def __init__(self, inner, path: Path | None = None):
+        self.inner, self.path = inner, path
+        self.calls = json.loads(path.read_text()) if path and path.exists() else []
 
     def run(self, call: AgentCall) -> AgentResult:
         rec: dict[str, Any] = {"agent": call.agent, "task": call.task.split("\n")[0][:90],
@@ -71,22 +72,32 @@ class RecordingRunner:
         start = time.time()
         try:
             res = self.inner.run(call)
-            rec.update(ok=True, cost_usd=res.cost_usd, turns=res.turns)
-            return res
+            rec.update(ok=True, cost_usd=res.cost_usd, turns=res.turns, call_id=res.session_id)
+        except PendingAgentCall:
+            raise                       # not a result yet: recorded when the answer comes back
         except Exception as exc:  # noqa: BLE001 - recorded, then re-raised for the orchestrator
             rec.update(ok=False, error=f"{type(exc).__name__}: {exc}"[:600])
+            self._record(rec, start)
             raise
-        finally:
-            rec["seconds"] = round(time.time() - start, 1)
-            self.calls.append(rec)
-            log.info("agent call %s", json.dumps(rec, default=str))
+        self._record(rec, start)
+        return res
+
+    def _record(self, rec: dict, start: float) -> None:
+        rec["seconds"] = round(time.time() - start, 1)
+        if rec.get("call_id") and any(c.get("call_id") == rec["call_id"] for c in self.calls):
+            return                      # a hub answer re-read when the stage re-runs after parking
+        self.calls.append(rec)
+        if self.path:
+            self.path.write_text(json.dumps(self.calls, indent=2, default=str))
+        log.info("agent call %s", json.dumps(rec, default=str))
 
 
 class RecordingRenderer:
     """Wraps FalRenderer and records every attempt, so model fallbacks and re-renders are visible."""
 
-    def __init__(self, inner):
-        self.inner, self.attempts = inner, []
+    def __init__(self, inner, path: Path | None = None):
+        self.inner, self.path = inner, path
+        self.attempts = json.loads(path.read_text()) if path and path.exists() else []
 
     def render(self, model_id, prompt, negative_prompt, size, seed):
         rec: dict[str, Any] = {"model": model_id, "size": list(size), "seed": seed}
@@ -101,16 +112,21 @@ class RecordingRenderer:
         finally:
             rec["seconds"] = round(time.time() - start, 1)
             self.attempts.append(rec)
+            if self.path:
+                self.path.write_text(json.dumps(self.attempts, indent=2, default=str))
             log.info("render %s", json.dumps(rec, default=str))
 
 
 class WarningCollector(logging.Handler):
-    def __init__(self):
+    def __init__(self, path: Path | None = None):
         super().__init__(logging.WARNING)
-        self.records: list[str] = []
+        self.path = path
+        self.records: list[str] = json.loads(path.read_text()) if path and path.exists() else []
 
     def emit(self, record):
         self.records.append(f"{record.levelname} {record.name}: {record.getMessage()}"[:800])
+        if self.path:
+            self.path.write_text(json.dumps(self.records, indent=2))
 
 
 # --- checks ------------------------------------------------------------------------------------------
@@ -222,11 +238,17 @@ def main() -> int:
     ap.add_argument("--hint", default="final_buzzer")
     ap.add_argument("--url", action="append", default=[], help="source URL for Agent 01 (repeatable)")
     ap.add_argument("--out", default="var/live")
+    ap.add_argument("--runner", choices=["api", "hub"], default="api",
+                    help="api: Claude Agent SDK on ANTHROPIC_API_KEY; hub: agents played by Claude sessions (.claude/ROUTER.md)")
+    ap.add_argument("--hub-dir", default="var/hub", help="hub state folder with calls/ and answers/ (runner hub)")
+    ap.add_argument("--resume", action="store_true", help="continue the run in --out (after a hub answer arrived)")
+    ap.add_argument("--retry", action="store_true", help="with --resume: retry a FAILED run from the state it failed in")
     ap.add_argument("--offline", action="store_true",
                     help="test this script's plumbing: scripted agents (worked example) and stand-in renders, no keys")
     args = ap.parse_args()
     load_env_file(ROOT / ".env")
-    problems = [] if args.offline else check_env()
+    hub = args.runner == "hub"
+    problems = [] if args.offline else [p for p in check_env() if not (hub and ("ANTHROPIC" in p))]
     if problems:
         print("Cannot start:\n- " + "\n- ".join(problems))
         return 2
@@ -236,125 +258,179 @@ def main() -> int:
         return 2
     if args.preflight:
         return preflight(pcfg)
-    if not args.game_id:
-        ap.error("--game-id is required (e.g. 2026-12-11_SAS@BOS)")
-    if not args.offline and (code := anthropic_key_status()) != 200:
-        print(f"Cannot start: ANTHROPIC_API_KEY was rejected by api.anthropic.com (HTTP {code})")
-        return 2
-
     out = (ROOT / args.out).resolve()
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+    meta_path = out / "run_meta.json"
+    if args.resume:
+        if not meta_path.exists():
+            print(f"Nothing to resume in {out}")
+            return 2
+        meta = json.loads(meta_path.read_text())
+    else:
+        if not args.game_id:
+            ap.error("--game-id is required (e.g. 2026-12-11_SAS@BOS)")
+        if not (args.offline or hub) and (code := anthropic_key_status()) != 200:
+            print(f"Cannot start: ANTHROPIC_API_KEY was rejected by api.anthropic.com (HTTP {code})")
+            return 2
+        if out.exists():
+            shutil.rmtree(out)
+        out.mkdir(parents=True)
+        meta = {"game_id": args.game_id, "hint": args.hint, "source_urls": args.url, "runner": args.runner,
+                "hub_dir": args.hub_dir, "offline": args.offline, "replies": {}, "started": time.time()}
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s",
                         handlers=[logging.StreamHandler(), logging.FileHandler(out / "run.log")])
-    warnings = WarningCollector()
+    warnings = WarningCollector(out / "warnings.json")
     logging.getLogger().addHandler(warnings)
 
     engine = make_engine(f"sqlite:///{out / 'darkhorse.db'}")
     create_all(engine)
-    blobs, gw = LocalBlobStore(out / "blobs"), FakeGateway()
+    blobs, gw = LocalBlobStore(out / "blobs"), FileFakeGateway(out / "mailbox.json")
     cfg = BroxEmailConfig(sender="ops@darkhorse.example", to=SIM_REVIEWER, provider="fake",
                           allowed_reply_senders=(SIM_REVIEWER,), malware_scan=False)
     assert isinstance(gw, FakeGateway) and cfg.to == SIM_REVIEWER   # no real email, ever
     holder: dict = {}
     brox = build_service(engine, cfg, gw, blobs, on_matched=lambda r, i: holder["o"].on_brox_matched(r, i))
-    if args.offline:
+    if meta["offline"]:
         from pipeline.run import demo_runner
         from pipeline.visual import FakeRenderer
-        runner, renderer = RecordingRunner(demo_runner()), RecordingRenderer(FakeRenderer())
-        stages = Stages(pcfg, runner, blobs, renderer, brox, engine, mcp_web={})
+        inner, rend, web = demo_runner(), FakeRenderer(), {}
     else:
-        runner = RecordingRunner(ClaudeAgentRunner(pcfg.agents, runtime_dir=out / "runtime"))
-        renderer = RecordingRenderer(FalRenderer(pcfg.fal_timeout_seconds))
-        stages = Stages(pcfg, runner, blobs, renderer, brox, engine)
-    orch = Orchestrator(engine, stages)
+        inner = (HubRunner(ROOT / meta["hub_dir"]) if meta["runner"] == "hub"
+                 else ClaudeAgentRunner(pcfg.agents, runtime_dir=out / "runtime"))
+        rend, web = FalRenderer(pcfg.fal_timeout_seconds), None
+    runner, renderer = RecordingRunner(inner, out / "agent_calls.json"), RecordingRenderer(rend, out / "renders.json")
+    orch = Orchestrator(engine, Stages(pcfg, runner, blobs, renderer, brox, engine, mcp_web=web))
     holder["o"] = orch
 
-    started = time.time()
-    summary: dict[str, Any] = {"game_id": args.game_id, "hint": args.hint, "source_urls": args.url,
-                               "email": "fake gateway, simulated reviewer; nothing sent", "replies_simulated": 0}
-    rid = orch.start_run(args.game_id, args.hint, args.url)
-    summary["run_id"] = rid
-    result = orch.advance(rid)
-    summary["state_after_stages"] = result
-
-    replies = 0
-    while orch.run(rid)["state"] == state.AWAITING_BROX_RESPONSE and replies <= cfg.max_follow_ups:
+    if args.resume:
+        rid = meta["run_id"]
+    else:
+        rid = meta["run_id"] = orch.start_run(meta["game_id"], meta["hint"], meta["source_urls"])
+    if args.retry and orch.run(rid)["state"] == state.FAILED:
+        orch.retry(rid)
+    elif orch.run(rid)["state"] != state.AWAITING_BROX_RESPONSE:
+        orch.advance(rid)
+    while orch.pending is None and orch.run(rid)["state"] == state.AWAITING_BROX_RESPONSE:
         cycle = orch.run(rid)["revision_cycle"]
         request = load_payload(engine, rid, "05_request", cycle)
-        sent = brox.outbox.get(request["workflow_ref_id"])
-        if replies == 0 or not summary.get("variations"):
-            (out / "email_request.eml").write_bytes(gw.last_sent().as_bytes())
-            summary["variations"] = [{
-                "label": v["label"], "variant_id": v["variant_id"], "pre_score": request["consolidation"]["pre_scores"][v["variant_id"]],
-                "approach": v["approach"], "hook": v["hook"], "caption": v["caption"], "hashtags": v["hashtags"],
-                "overlay": v["overlay"], "facts_used": v["facts_used"],
-                "files": copy_assets(blobs, v["assets"], out / "variations", f"{v['label'].replace(' ', '_')}_{v['variant_id']}"),
-            } for v in request["variations"]]
-            summary["request_subject"] = gw.last_sent()["Subject"]
-        body, atts, ranking = simulated_reply(request)
-        summary["simulated_ranking"] = ranking
+        ref = request["workflow_ref_id"]
+        sent = brox.outbox.get(ref)
+        done = meta["replies"].get(ref, 0)
+        if done > (sent.get("follow_ups_sent") or 0) or done > cfg.max_follow_ups:
+            break                       # already answered this request (and its follow-ups)
+        body, atts, _ = simulated_reply(request)
         gw.deliver(sender=f"Efe (simulated) <{SIM_REVIEWER}>", subject=f"Re: {request['email']['subject']}",
                    thread_id=sent["thread_id"], body=body, attachments=atts)
-        replies += 1
-        summary["replies_simulated"] = replies
+        meta["replies"][ref] = done + 1
+        meta_path.write_text(json.dumps(meta, indent=2))
         brox.tick()     # inbox monitor matches the reply -> orchestrator runs Phase B -> judgment -> library
+    meta_path.write_text(json.dumps(meta, indent=2))
 
+    summary = build_summary(meta, orch, engine, blobs, gw, runner, renderer, warnings, out)
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
+    (out / "summary.md").write_text(render_markdown(summary))
+    print(render_markdown(summary))
+    if meta["runner"] == "hub":
+        publish_to_hub(ROOT / meta["hub_dir"], rid, out, summary)
+    if orch.pending is not None:
+        p = orch.pending
+        print(f"PENDING {p.call_id} agent={p.agent} file={p.path}")
+        return 3
+    return 0 if orch.run(rid)["state"] == state.SAVED else 1
+
+
+def publish_to_hub(hub: Path, rid: str, out: Path, summary: dict) -> None:
+    """Copy the summary and small JPEGs of the variations and winner to the hub state (for QA and the dashboard)."""
+    from PIL import Image
+
+    dest = hub / "runs" / rid
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "summary.md").write_text(render_markdown(summary))
+    (dest / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
+    pngs = [Path(f) for v in summary.get("variations", []) for f in v["files"] if f.endswith("_4x5.png")]
+    pngs += [Path(f) for f in summary.get("winner_files", [])]
+    for f in pngs:
+        src = f if f.is_absolute() else ROOT / f
+        if src.exists():
+            img = Image.open(src).convert("RGB")
+            img.thumbnail((540, 960))
+            img.save(dest / (src.stem + ".jpg"), "JPEG", quality=85)
+
+
+def build_summary(meta, orch, engine, blobs, gw, runner, renderer, warnings, out) -> dict[str, Any]:
+    rid = meta["run_id"]
     run = orch.run(rid)
-    summary.update(final_state=run["state"], revision_cycle=run["revision_cycle"], run_errors=run["errors"],
-                   minutes=round((time.time() - started) / 60, 1))
+    s: dict[str, Any] = {"game_id": meta["game_id"], "run_id": rid, "runner": meta["runner"],
+                         "source_urls": meta["source_urls"], "final_state": run["state"],
+                         "revision_cycle": run["revision_cycle"], "run_errors": run["errors"],
+                         "email": "fake mailbox, simulated reviewer; nothing sent",
+                         "replies_simulated": sum(meta["replies"].values()),
+                         "minutes": round((time.time() - meta["started"]) / 60, 1)}
+    if orch.pending is not None:
+        s["waiting_for"] = {"agent": orch.pending.agent, "call_id": orch.pending.call_id}
+    request = None
+    for c in range(run["revision_cycle"], -1, -1):
+        request = request or load_payload(engine, rid, "05_request", c)
+    if request:
+        raw = gw.last_sent_raw()
+        if raw:
+            (out / "email_request.eml").write_bytes(raw)
+        s["request_subject"] = request["email"]["subject"]
+        s["variations"] = [{
+            "label": v["label"], "variant_id": v["variant_id"], "pre_score": request["consolidation"]["pre_scores"][v["variant_id"]],
+            "approach": v["approach"], "hook": v["hook"], "caption": v["caption"], "hashtags": v["hashtags"],
+            "overlay": v["overlay"], "facts_used": v["facts_used"],
+            "files": copy_assets(blobs, v["assets"], out / "variations", f"{v['label'].replace(' ', '_')}_{v['variant_id']}"),
+        } for v in request["variations"]]
     judgment = load_payload(engine, rid, "05", run["revision_cycle"])
     if judgment:
-        summary["decision"] = judgment["decision"]
-        summary["scorecards"] = [{k: c.get(k) for k in ("rank", "label", "variant_id", "weighted_score", "score_source",
-                                                        "loss_diagnosis")} for c in judgment["scorecards"]]
-        summary["learnings"] = judgment.get("learnings")
+        s["decision"] = judgment["decision"]
+        s["scorecards"] = [{k: c.get(k) for k in ("rank", "label", "variant_id", "weighted_score", "score_source",
+                                                  "loss_diagnosis")} for c in judgment["scorecards"]]
+        s["learnings"] = judgment.get("learnings")
     recs = library_records(engine)
     if recs:
         rec = recs[0]
-        summary["library_record"] = {k: rec[k] for k in ("record_id", "variant_id", "hook", "caption", "hashtags",
-                                                         "weighted_score", "judged_by", "status")}
-        winner = []
+        s["library_record"] = {k: rec[k] for k in ("record_id", "variant_id", "hook", "caption", "hashtags",
+                                                   "weighted_score", "judged_by", "status")}
+        s["winner_files"] = []
         for fmt in ("1x1", "4x5", "9x16"):
             target = out / f"winner_{fmt}.png"
             shutil.copy(blobs._full(rec[f"asset_{fmt}"]), target)
-            winner.append(str(target.relative_to(ROOT)))
-        summary["winner_files"] = winner
+            s["winner_files"].append(str(target.relative_to(ROOT)) if target.is_relative_to(ROOT) else str(target))
     stage04 = None
     for c in range(run["revision_cycle"], -1, -1):
         stage04 = stage04 or load_payload(engine, rid, "04", c)
     if stage04:
-        summary["variants_rendered"] = [{"variant_id": v["variant_id"], "qc_passed": v["qc"]["passed"],
-                                         "failed_checks": [k for k, ok in v["qc"]["checks"].items() if not ok]}
-                                        for v in stage04["variants"]]
-        summary["backgrounds"] = [{k: b[k] for k in ("concept_id", "format", "model_id", "fal_request_id")}
-                                  for b in stage04["backgrounds"]]
-    summary["agent_calls"] = runner.calls
-    summary["agent_cost_usd"] = round(sum(c.get("cost_usd") or 0 for c in runner.calls), 4)
-    summary["render_attempts"] = renderer.attempts
-    summary["retries"] = {
-        "agent_reprompts": [c for c in runner.calls if c["retry_after_rejection"]],
-        "agent_failures": [c for c in runner.calls if not c["ok"]],
-        "render_failures": [a for a in renderer.attempts if not a["ok"]],
-        "follow_up_emails": max(replies - 1, 0),
-    }
-    ref = (load_payload(engine, rid, "05_request", run["revision_cycle"]) or {}).get("workflow_ref_id")
-    summary["email_events"] = events_for(engine, ref) if ref else []
-    summary["warnings"] = warnings.records
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
-    (out / "summary.md").write_text(render_markdown(summary))
-    print(render_markdown(summary))
-    return 0 if run["state"] == state.SAVED else 1
+        s["variants_rendered"] = [{"variant_id": v["variant_id"], "qc_passed": v["qc"]["passed"],
+                                   "failed_checks": [k for k, ok in v["qc"]["checks"].items() if not ok]}
+                                  for v in stage04["variants"]]
+        s["backgrounds"] = [{k: b[k] for k in ("concept_id", "format", "model_id", "fal_request_id")}
+                            for b in stage04["backgrounds"]]
+    s["agent_calls"] = runner.calls
+    s["agent_cost_usd"] = round(sum(c.get("cost_usd") or 0 for c in runner.calls), 4)
+    s["render_attempts"] = renderer.attempts
+    follow_ups = 0
+    if request:
+        follow_ups = (orch.brox.outbox.get(request["workflow_ref_id"]) or {}).get("follow_ups_sent") or 0
+    s["retries"] = {"agent_reprompts": [c for c in runner.calls if c["retry_after_rejection"]],
+                    "agent_failures": [c for c in runner.calls if not c["ok"]],
+                    "render_failures": [a for a in renderer.attempts if not a["ok"]],
+                    "follow_up_emails": follow_ups}
+    s["email_events"] = events_for(engine, request["workflow_ref_id"]) if request else []
+    s["warnings"] = warnings.records
+    return s
 
 
 def render_markdown(s: dict) -> str:
     L = [f"# Live test run: {s['game_id']}", "",
          f"- Run `{s.get('run_id')}`: final state **{s.get('final_state')}** after {s.get('minutes')} min, "
-         f"revision cycle {s.get('revision_cycle')}",
+         f"revision cycle {s.get('revision_cycle')}, agents via {s.get('runner')}",
          f"- Agent cost: ${s.get('agent_cost_usd')} over {len(s.get('agent_calls', []))} calls; "
          f"{len(s.get('render_attempts', []))} Fal.ai render attempts",
          f"- Email: {s['email']}; simulated replies: {s.get('replies_simulated')}", ""]
+    if s.get("waiting_for"):
+        w = s["waiting_for"]
+        L += [f"**Waiting for the {w['agent']} session** to answer call `{w['call_id']}`.", ""]
     if s.get("run_errors"):
         L += ["## Run error", "", f"```\n{json.dumps(s['run_errors'], indent=2, default=str)}\n```", ""]
     if s.get("variations"):

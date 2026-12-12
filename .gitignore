@@ -7,3 +7,4 @@ brox_state.json
 *.egg-info/
 var/
 secrets/
+.claude/hub.local.json

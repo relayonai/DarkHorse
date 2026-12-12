@@ -1,0 +1,44 @@
+{
+  "format": "agent-hub-workflow/1",
+  "id": "darkhorse",
+  "name": "DarkHorse",
+  "description": "NBA fan content engine: five agent sessions make the posts, code checks them, Brox AI picks the winner.",
+  "files": { "tasks": "var/hub/tasks.json", "ideas": "var/hub/IDEAS.md", "start": "CLAUDE.md" },
+  "state": { "branch": "claude/hub-state", "dir": "var/hub", "helper": "scripts/hub.py" },
+  "sidebar": { "prefix": "DH", "setup": "Project setup" },
+  "hubs": {
+    "router": { "title": "DH · Router", "section": "Project setup", "brief": "You are the Router for this project. Follow .claude/ROUTER.md for every request." },
+    "ideas":  { "title": "DH · Ideas",  "section": "Ideas", "brief": "You are the note-taker. Run python scripts/hub.py init once. File each idea at the top of var/hub/IDEAS.md (below the header) as a '## <short title>' section with one or two lines, newest first, then run python scripts/hub.py sync -m 'idea: <title>'. You don't build anything." }
+  },
+  "workers": [
+    { "id": "scout", "title": "DH · Scout", "section": "Agents", "plays": "agents/01-scout.md",
+      "brief": "You play Agent 01, the Scout, for content runs, and own its brief and the game-data checks in pipeline/checks.py. Collect and verify game data from two fresh sources with scripts/hub.py scrape and search; never invent a number.",
+      "reads": ["CLAUDE.md", ".claude/WORKER.md", "agents/01-scout.md", "schemas/01_game_data.schema.json", "docs/02-skills.md"],
+      "skills": [], "agents": [] },
+    { "id": "strategist", "title": "DH · Strategist", "section": "Agents", "plays": "agents/02-strategist.md",
+      "brief": "You play Agent 02, the Strategist, for content runs, and own its brief and the learnings memory (pipeline/memory.py). Pick the story and write the copy and visual briefs; every context fact carries its source.",
+      "reads": ["CLAUDE.md", ".claude/WORKER.md", "agents/02-strategist.md", "schemas/02_copy_brief.schema.json", "schemas/02_visual_brief.schema.json"],
+      "skills": [], "agents": [] },
+    { "id": "voice", "title": "DH · Voice", "section": "Agents", "plays": "agents/03-voice.md",
+      "brief": "You play Agent 03, the Voice, for content runs, and own its brief and the copy checks (fact_lock) in pipeline/checks.py. Write meme-literate copy from the brief only, using no fact that is not in it.",
+      "reads": ["CLAUDE.md", ".claude/WORKER.md", "agents/03-voice.md", "schemas/03_copy_variants.schema.json"],
+      "skills": [], "agents": [] },
+    { "id": "designer", "title": "DH · Designer", "section": "Agents", "plays": "agents/04-designer.md",
+      "brief": "You play Agent 04, the Designer, for content runs, and own its brief, pipeline/visual.py and config/fal_models.yaml. Write render plans for text-free backgrounds; code renders them on Fal.ai and composites the text.",
+      "reads": ["CLAUDE.md", ".claude/WORKER.md", "agents/04-designer.md", "schemas/04_render_plan.schema.json", "docs/03-tool-guides.md"],
+      "skills": [], "agents": [] },
+    { "id": "judge", "title": "DH · Judge", "section": "Agents", "plays": "agents/05-judge.md",
+      "brief": "You play Agent 05, the Judge, for content runs (Phase A pre-scores, Phase B report extraction), and own its brief, pipeline/agent05.py, pipeline/brox/ and templates/. Every verdict cites the Brox AI report.",
+      "reads": ["CLAUDE.md", ".claude/WORKER.md", "agents/05-judge.md", "schemas/05_consolidation_plan.schema.json", "schemas/05_phase_b_output.schema.json", "docs/03-tool-guides.md"],
+      "skills": [], "agents": [] },
+    { "id": "qa", "title": "DH · QA", "section": "QA",
+      "brief": "You test and review; you report problems but never fix them. Run the checks in CLAUDE.md and review finished runs in var/hub/runs/ for stat errors, voice and visual problems.",
+      "reads": ["CLAUDE.md", ".claude/WORKER.md", ".github/workflows/ci.yml", "docs/06-roadmap.md"],
+      "skills": [], "agents": [] }
+  ],
+  "phases": {
+    "content-run": ["Scout", "Strategist", "Voice", "Designer", "Judge A", "Brox AI", "Judge B", "Library"],
+    "feature": ["Plan", "You pick", "Build", "QA", "Docs"],
+    "bugfix": ["Reproduce", "Fix", "QA"]
+  }
+}

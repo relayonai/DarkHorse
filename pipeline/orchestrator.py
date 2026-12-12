@@ -15,6 +15,7 @@ from sqlalchemy.engine import Engine
 
 from . import state
 from .agent05 import library_record
+from .agents.runtime import PendingAgentCall
 from .agents.stages import Stages
 from .brox.outbox import DuplicateRequestError
 from .db import brox_requests, runs, utcnow
@@ -23,6 +24,7 @@ from .payload_store import load_payload, save_payload
 
 log = logging.getLogger("darkhorse.orchestrator")
 
+WAITING_FOR_AGENT = "WAITING_FOR_AGENT"   # returned by advance(), never stored: the run keeps its state
 WAITING = {state.EMAIL_QUEUED, state.EMAIL_SENDING, state.AWAITING_BROX_RESPONSE}
 TERMINAL = {state.SAVED, state.FAILED}
 
@@ -31,6 +33,7 @@ class Orchestrator:
     def __init__(self, engine: Engine, stages: Stages, now=utcnow):
         self.engine, self.stages, self.now = engine, stages, now
         self.brox = stages.brox
+        self.pending: PendingAgentCall | None = None
 
     # --- run bookkeeping ---------------------------------------------------------------------
     def run(self, run_id: str) -> dict[str, Any]:
@@ -67,6 +70,10 @@ class Orchestrator:
                 return current                 # `hold`: keep waiting; `fallback` is applied by on_timeout
             try:
                 self._step(run)
+            except PendingAgentCall as pend:
+                log.info("run %s parked in %s: %s", run_id, current, pend)
+                self.pending = pend
+                return WAITING_FOR_AGENT
             except Exception as exc:  # noqa: BLE001 - recorded, run marked FAILED, can be retried
                 log.exception("run %s failed in %s", run_id, current)
                 self._set(run_id, state.FAILED, errors={"failed_state": current, "error": f"{type(exc).__name__}: {exc}"[:1000]})

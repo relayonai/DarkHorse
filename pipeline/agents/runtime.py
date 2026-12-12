@@ -26,6 +26,15 @@ class AgentError(RuntimeError):
     """The agent run itself failed (API error, max turns, no output)."""
 
 
+class PendingAgentCall(Exception):
+    """The call was handed to a Claude session (HubRunner) and its answer is not in yet. The run parks in its
+    current state; `advance` again once the answer file exists and the stage re-runs from the start."""
+
+    def __init__(self, call_id: str, agent: str, path: Path):
+        self.call_id, self.agent, self.path = call_id, agent, path
+        super().__init__(f"waiting for {agent} answer to {call_id} ({path})")
+
+
 class StageOutputError(RuntimeError):
     """The agent's output still fails validation after the allowed retries."""
 
@@ -138,6 +147,47 @@ class ClaudeAgentRunner:
     def run(self, call: AgentCall) -> AgentResult:
         with without_host_session_env():
             return asyncio.run(self._arun(call))
+
+
+class HubRunner:
+    """Agents played by Claude sessions instead of the API (see .claude/ROUTER.md).
+
+    Each call becomes `<hub>/calls/<call_id>.json`; a worker session writes `<hub>/answers/<call_id>.json`.
+    The call ID is a hash of agent, task and context, so re-running a stage finds the same answers and a
+    re-prompt after a validation error (different task text) becomes a new call.
+    """
+
+    def __init__(self, hub_dir: str | Path, agents_dir: Path = AGENTS_DIR):
+        self.hub = Path(hub_dir)
+        self.agents_dir = agents_dir
+
+    @staticmethod
+    def call_id(call: AgentCall) -> str:
+        import hashlib
+
+        blob = json.dumps([call.agent, call.task, call.context], sort_keys=True, default=str)
+        return f"{call.agent}-{hashlib.sha256(blob.encode()).hexdigest()[:12]}"
+
+    def run(self, call: AgentCall) -> AgentResult:
+        cid = self.call_id(call)
+        answer = self.hub / "answers" / f"{cid}.json"
+        if answer.exists():
+            try:
+                data = json.loads(answer.read_text())
+            except json.JSONDecodeError:
+                data = parse_json(answer.read_text())
+            if not isinstance(data, dict):
+                raise AgentError(f"{call.agent}: answer {cid} is not a JSON object")
+            return AgentResult(data, session_id=cid)
+        path = self.hub / "calls" / f"{cid}.json"
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({
+                "call_id": cid, "agent": call.agent, "role_file": f"agents/{PROMPT_FILES[call.agent]}",
+                "allowed_tools": call.allowed_tools, "task": call.task, "prompt": user_prompt(call),
+                "context": call.context, "output_schema": call.output_schema,
+                "answer_path": f"answers/{cid}.json"}, indent=2, ensure_ascii=False, default=str))
+        raise PendingAgentCall(cid, call.agent, path)
 
 
 class ScriptedRunner:
