@@ -21,11 +21,15 @@ Live runs (`scripts/live_run.py`): `--runner api` uses the Claude Agent SDK on `
 has the agents played by Claude sessions (Agent Hub, below). In the cloud environment prefix commands with
 `env -u ANTHROPIC_BASE_URL FIRECRAWL_API_KEY=proxy-injected FAL_KEY=proxy:injected` (the proxy adds the real keys).
 
+Showcase site (Vercel project `darkhorse`, shared by link only: keep its address out of this public repo): the page is `docs/pipeline-ui.html`.
+`python scripts/build_site.py var/<run>` fills in a finished run and writes `var/site`; deploy only that folder
+(`cd var/site && npx vercel deploy --prod`), never the repository.
+
 ## Folder map
 
 | Path | What |
 |---|---|
-| `agents/0N-*.md` | System prompts (briefs) of Scout, Strategist, Voice, Designer, Judge |
+| `agents/0N-*.md` | System prompts (briefs) of Scout, Strategist, Voice, Designer (+ 04b, its image check), Judge |
 | `schemas/`, `examples/` | JSON contracts for every handoff, with worked examples |
 | `pipeline/orchestrator.py` | Run state machine, revisions, fallbacks, resume |
 | `pipeline/agents/` | `runtime.py` (API, hub and scripted runners), `stages.py` (the five stages) |
