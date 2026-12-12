@@ -1,0 +1,1305 @@
+{
+  "description": "Caption bank for Agent 03 (The Voice): style references, rendered into agents/03-voice.md by scripts/build_voice_bank.py. Players, games and numbers are invented. Hashtags are left out on purpose.",
+  "examples": [
+    {
+      "id": 1,
+      "scenario": "Buzzer-beater",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "The clock said 0.0. The ball said otherwise. 🤫",
+      "caption": "The clock said 0.0. The ball said otherwise. 🤫\n\nTied at 107, Idris Calloway banks in a half-court heave at the horn.\nGrizzlies 110, Pelicans 107.\n\nHow many replays before you believed it? 🔁",
+      "overlay": {
+        "headline": "THE BALL SAID OTHERWISE",
+        "stat_line": "HALF-COURT • AT THE BUZZER • 110-107"
+      }
+    },
+    {
+      "id": 2,
+      "scenario": "Buzzer-beater",
+      "hook_formula": "POV",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "POV: you already posted 'we won' 💀",
+      "caption": "POV: you already posted 'we won' 💀\n\nRaptors up 2, 0.4 left. Mateo Lindqvist catches, turns, splashes a three.\nPistons 99, Raptors 98.\n\nRaptors fans, delete the post. We'll wait 😭",
+      "overlay": {
+        "headline": "DELETE THE POST",
+        "stat_line": "0.4 SECONDS • 99-98"
+      }
+    },
+    {
+      "id": 3,
+      "scenario": "Buzzer-beater",
+      "hook_formula": "Hype",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Ice in his veins. Again. 🥶",
+      "caption": "Ice in his veins. Again. 🥶\n\nDarnell Okoye's second game-winner this season.\nThis one from the corner: Hawks 118, Bulls 116.\n\nHawks fans, send this to everyone who doubted him 📲",
+      "overlay": {
+        "headline": "ICE. AGAIN.",
+        "stat_line": "2ND GAME-WINNER • 118-116"
+      }
+    },
+    {
+      "id": 4,
+      "scenario": "Buzzer-beater",
+      "hook_formula": "Nobody: / Player:",
+      "target_segment": "meme_culture",
+      "goal": "share_intent",
+      "hook": "Nobody: … Felix Arceneaux with 1.1 left: 🧊",
+      "caption": "Nobody: … Felix Arceneaux with 1.1 left: 🧊\n\nStep-back three from the left wing. Bottom of the net.\nMavericks 105, Clippers 103.\n\nDrop a 🧊 if you screamed",
+      "overlay": {
+        "headline": "NOBODY: / FELIX:",
+        "stat_line": "1.1 LEFT • STEP-BACK • 105-103"
+      }
+    },
+    {
+      "id": 5,
+      "scenario": "Buzzer-beater",
+      "hook_formula": "Read that again",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "Tip-in. 0.2 seconds. Read that again.",
+      "caption": "Tip-in. 0.2 seconds. Read that again.\n\nCaleb Strand tips in a missed free throw to beat the horn.\nTimberwolves 101, Jazz 100.\n\nSave this one for the 'craziest endings' folder 📌",
+      "overlay": {
+        "headline": "0.2 SECONDS",
+        "stat_line": "TIP-IN • AT THE HORN • 101-100"
+      }
+    },
+    {
+      "id": 6,
+      "scenario": "Overtime thriller",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "Triple overtime. 63 minutes. One very tired Omar Delacroix.",
+      "caption": "Triple overtime. 63 minutes. One very tired Omar Delacroix.\n\n52 minutes played, 41 points, and the dagger in the third OT.\nPacers 151, Kings 148.\n\nFantasy managers: 52 minutes, 41 points. You're welcome 📈",
+      "overlay": {
+        "headline": "THREE OVERTIMES",
+        "stat_line": "41 PTS • 52 MIN • 151-148 3OT"
+      }
+    },
+    {
+      "id": 7,
+      "scenario": "Overtime thriller",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "Bit of a long one tonight 😮‍💨",
+      "caption": "Bit of a long one tonight 😮‍💨\n\nDouble overtime in Phoenix. Suns 139, Warriors 135.\nAndre Voss played 50 minutes and scored 38.\n\nRate your sleep schedule after this one 👇",
+      "overlay": {
+        "headline": "BIT OF A LONG ONE",
+        "stat_line": "2OT • VOSS 38 • 139-135"
+      }
+    },
+    {
+      "id": 8,
+      "scenario": "Overtime thriller",
+      "hook_formula": "Direct address",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "Warriors fans, how's the heart rate? 🫀",
+      "caption": "Warriors fans, how's the heart rate? 🫀\n\nTwo overtimes. Four lead changes in the last minute.\nAnd still a 139-135 loss in Phoenix.\n\nGroup therapy in the comments. Bring snacks 🍿",
+      "overlay": {
+        "headline": "HOW'S THE HEART RATE?",
+        "stat_line": "2OT • 139-135"
+      }
+    },
+    {
+      "id": 9,
+      "scenario": "Overtime thriller",
+      "hook_formula": "Hype",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Regulation wasn't enough for Theo Ballard 😤",
+      "caption": "Regulation wasn't enough for Theo Ballard 😤\n\nBallard scores 11 of the Knicks' 13 in overtime.\nKnicks 124, Heat 119.\n\nKnicks fans, this one goes straight to the group chat 📲",
+      "overlay": {
+        "headline": "OT WAS HIS",
+        "stat_line": "11 OT PTS • 124-119"
+      }
+    },
+    {
+      "id": 10,
+      "scenario": "Overtime thriller",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "It went to overtime. Then it got weird. 👀",
+      "caption": "It went to overtime. Then it got weird. 👀\n\nNobody scores for the first 3 minutes of OT.\nThen Isaiah Marlowe hits 9 straight. Lakers 117, Rockets 110.\n\nExplain this overtime in one emoji 👇",
+      "overlay": {
+        "headline": "THEN IT GOT WEIRD",
+        "stat_line": "MARLOWE 9 STRAIGHT • 117-110 OT"
+      }
+    },
+    {
+      "id": 11,
+      "scenario": "40/50-point game",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "50. On 24 shots. 🤯",
+      "caption": "50. On 24 shots. 🤯\n\nQuentin Ashby scores 50 on 18-of-24 shooting.\nCeltics 128, Hornets 112.\n\nSave this before someone asks 'is he that good?' 📌",
+      "overlay": {
+        "headline": "50 ON 24 SHOTS",
+        "stat_line": "50 PTS • 18-24 FG"
+      }
+    },
+    {
+      "id": 12,
+      "scenario": "40/50-point game",
+      "hook_formula": "Understatement",
+      "target_segment": "casual_fans",
+      "goal": "comment_intent",
+      "hook": "Rafael Duarte had a decent night 🙂",
+      "caption": "Rafael Duarte had a decent night 🙂\n\nDecent as in 47 points.\nDecent as in the most by any King this season. Kings 131, Blazers 120.\n\nOn a scale of 1 to 47, how decent was it? 👇",
+      "overlay": {
+        "headline": "A DECENT NIGHT",
+        "stat_line": "47 PTS • TEAM SEASON HIGH"
+      }
+    },
+    {
+      "id": 13,
+      "scenario": "40/50-point game",
+      "hook_formula": "Bold claim",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Kwame Lusk just had his best night ever.",
+      "caption": "Kwame Lusk just had his best night ever.\n\n45 points, beating his old career high of 38.\nThunder 119, Spurs 104.\n\nThunder fans, frame this one 🖼️",
+      "overlay": {
+        "headline": "CAREER NIGHT",
+        "stat_line": "45 PTS • NEW CAREER HIGH"
+      }
+    },
+    {
+      "id": 14,
+      "scenario": "40/50-point game",
+      "hook_formula": "POV",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "POV: you're guarding Elijah Brannigan tonight 😵‍💫",
+      "caption": "POV: you're guarding Elijah Brannigan tonight 😵‍💫\n\n42 points. 8 threes. Zero answers from the Magic.\nNets 121, Magic 110.\n\nMagic fans, who's guarding him next time? Asking for a friend 👀",
+      "overlay": {
+        "headline": "NO ANSWERS",
+        "stat_line": "42 PTS • 8 THREES"
+      }
+    },
+    {
+      "id": 15,
+      "scenario": "40/50-point game",
+      "hook_formula": "Read that again",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "44 points. No free throws. Read that again.",
+      "caption": "44 points. No free throws. Read that again.\n\nAdrian Kell: 17-of-26 from the field, 10 threes, zero free-throw attempts.\nRockets 126, Jazz 117.\n\nStat nerds, how rare is this? Go 👇",
+      "overlay": {
+        "headline": "ZERO FREE THROWS",
+        "stat_line": "44 PTS • 10 3PM • 0 FTA"
+      }
+    },
+    {
+      "id": 16,
+      "scenario": "Triple-double",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "20-20-10. Bastian Morrow said why not 📈",
+      "caption": "20-20-10. Bastian Morrow said why not 📈\n\n22 points, 20 rebounds, 11 assists.\nBucks 117, Wizards 104.\n\nFantasy managers, screenshot your box score and flex 👇",
+      "overlay": {
+        "headline": "20-20-10",
+        "stat_line": "22 PTS • 20 REB • 11 AST"
+      }
+    },
+    {
+      "id": 17,
+      "scenario": "Triple-double",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "He needed one rebound with 10 seconds left 👀",
+      "caption": "He needed one rebound with 10 seconds left 👀\n\nCyrus Odom grabs it at 0:06 to lock in the triple-double.\n18 points, 10 rebounds, 12 assists. Nuggets 112, Mavericks 101.\n\nStat-padding or earned it? Defend your answer 👇",
+      "overlay": {
+        "headline": "ONE MORE BOARD",
+        "stat_line": "18 PTS • 10 REB • 12 AST"
+      }
+    },
+    {
+      "id": 18,
+      "scenario": "Triple-double",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "Dante Pryce filled the box score a little 🙃",
+      "caption": "Dante Pryce filled the box score a little 🙃\n\n15 points, 14 rebounds, 13 assists, 4 steals.\nWarriors 109, Pelicans 98.\n\nWhat's the one stat he didn't fill? Wrong answers only 👇",
+      "overlay": {
+        "headline": "FILLED IT A LITTLE",
+        "stat_line": "15 PTS • 14 REB • 13 AST"
+      }
+    },
+    {
+      "id": 19,
+      "scenario": "Triple-double",
+      "hook_formula": "Bold claim",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Triple-doubles are just routine for Emeka Hollis now.",
+      "caption": "Triple-doubles are just routine for Emeka Hollis now.\n\nHis 4th triple-double in 7 games.\n27 points, 11 rebounds, 10 assists. Kings 120, Grizzlies 113.\n\nKings fans, how many before All-Star voting? 🗳️",
+      "overlay": {
+        "headline": "JUST ROUTINE",
+        "stat_line": "4 TRIPLE-DOUBLES IN 7 GAMES"
+      }
+    },
+    {
+      "id": 20,
+      "scenario": "Triple-double",
+      "hook_formula": "We're so back",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "First triple-double of his career. HE'S HIM 🔥",
+      "caption": "First triple-double of his career. HE'S HIM 🔥\n\nGideon Shaw: 14 points, 10 rebounds, 10 assists in his third NBA season.\nHornets 106, Pistons 99.\n\nHornets fans, when did you know? 👇",
+      "overlay": {
+        "headline": "HE'S HIM",
+        "stat_line": "14 PTS • 10 REB • 10 AST"
+      }
+    },
+    {
+      "id": 21,
+      "scenario": "Upset",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "The 14th seed just walked into Cleveland and won.",
+      "caption": "The 14th seed just walked into Cleveland and won.\n\nPistons 116, Cavaliers 103. A 13-point win over the East's No. 1.\nHugo Mbeki led the way with 31.\n\nWho had this on their bingo card? Show yourself 🙋",
+      "overlay": {
+        "headline": "NO. 14 OVER NO. 1",
+        "stat_line": "PISTONS 116-103 • ON THE ROAD"
+      }
+    },
+    {
+      "id": 22,
+      "scenario": "Upset",
+      "hook_formula": "Direct address",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "Celtics fans, we come in peace 🕊️",
+      "caption": "Celtics fans, we come in peace 🕊️\n\nHornets 119, Celtics 104.\nIvan Petrakis: 28 points and 9 assists against the East's best.\n\nRate how annoyed you are, 1 to 10 👇",
+      "overlay": {
+        "headline": "WE COME IN PEACE",
+        "stat_line": "HORNETS 119-104"
+      }
+    },
+    {
+      "id": 23,
+      "scenario": "Upset",
+      "hook_formula": "We're so back",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Spurs over OKC by 15. We're so back. 📈",
+      "caption": "Spurs over OKC by 15. We're so back. 📈\n\nJonah Wilder drops 33 as the Spurs beat the West's No. 1 seed, 125-110.\n\nSpurs fans, tag someone who said this team was done 👇",
+      "overlay": {
+        "headline": "WE'RE SO BACK",
+        "stat_line": "SPURS 125-110 • WILDER 33"
+      }
+    },
+    {
+      "id": 24,
+      "scenario": "Upset",
+      "hook_formula": "POV",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "POV: you told everyone this would be easy 😬",
+      "caption": "POV: you told everyone this would be easy 😬\n\nJazz 108, Nuggets 96. The last-place team in the West wins by 12 in Denver.\nKaden Rourke: 26 and 11.\n\nTag the friend who said 'easy win' 😭",
+      "overlay": {
+        "headline": "'EASY WIN' THEY SAID",
+        "stat_line": "JAZZ 108-96 • IN DENVER"
+      }
+    },
+    {
+      "id": 25,
+      "scenario": "Upset",
+      "hook_formula": "Read that again",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "Wizards 121, Bucks 105. Read that again.",
+      "caption": "Wizards 121, Bucks 105. Read that again.\n\nThe Wizards had lost 11 straight. The Bucks had won 8 straight.\nLeon Achterberg: 30 points on 12-of-17.\n\nSave this for the 'any given night' archive 📌",
+      "overlay": {
+        "headline": "READ THAT AGAIN",
+        "stat_line": "WIZARDS 121-105 • ACHTERBERG 30"
+      }
+    },
+    {
+      "id": 26,
+      "scenario": "Blowout",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "No close games today, apparently 😐",
+      "caption": "No close games today, apparently 😐\n\nThunder 138, Nuggets 92. A 46-point win.\nNobody on the Thunder played more than 28 minutes.\n\nNuggets fans, we'll just say 'tough night' and move on 🤝",
+      "overlay": {
+        "headline": "NO CLOSE GAMES TODAY",
+        "stat_line": "THUNDER 138 • NUGGETS 92"
+      }
+    },
+    {
+      "id": 27,
+      "scenario": "Blowout",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "Up 41 at halftime. 🤯",
+      "caption": "Up 41 at halftime. 🤯\n\nCavaliers 79, Bulls 38 at the break. Final: 136-101.\nMason Treadwell had 24 in 22 minutes.\n\nSave this for the next 'biggest halftime leads' debate 📌",
+      "overlay": {
+        "headline": "+41 AT HALF",
+        "stat_line": "79-38 AT HALF • 136-101 FINAL"
+      }
+    },
+    {
+      "id": 28,
+      "scenario": "Blowout",
+      "hook_formula": "Direct address",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "Blazers fans, look away now 🙈",
+      "caption": "Blazers fans, look away now 🙈\n\nTimberwolves 130, Blazers 89.\nThe Wolves' bench outscored the Blazers' starters 62-40.\n\nBlazers fans, what are we watching instead next time? 👇",
+      "overlay": {
+        "headline": "LOOK AWAY NOW",
+        "stat_line": "130-89 • BENCH 62"
+      }
+    },
+    {
+      "id": 29,
+      "scenario": "Blowout",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "The starters watched the whole fourth from the bench 👀",
+      "caption": "The starters watched the whole fourth from the bench 👀\n\nBecause the Knicks were up 38 after three.\nFinal: Knicks 127, Wizards 94. Noah Esposito: 29 in three quarters.\n\nIs this the best the Knicks have looked all year? 👇",
+      "overlay": {
+        "headline": "FEET UP IN THE 4TH",
+        "stat_line": "UP 38 AFTER 3 • 127-94"
+      }
+    },
+    {
+      "id": 30,
+      "scenario": "Blowout",
+      "hook_formula": "Nobody: / Player:",
+      "target_segment": "meme_culture",
+      "goal": "share_intent",
+      "hook": "Nobody: … the Heat bench in the fourth quarter: 🕺",
+      "caption": "Nobody: … the Heat bench in the fourth quarter: 🕺\n\nHeat 129, Hornets 87. Oscar Vance had 21 by halftime.\nThe starters sat the entire fourth.\n\nDrop a 🕺 for the bench mob",
+      "overlay": {
+        "headline": "NOBODY: / THE BENCH:",
+        "stat_line": "HEAT 129 • HORNETS 87"
+      }
+    },
+    {
+      "id": 31,
+      "scenario": "Comeback",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "Down 28 at half. Won by 6. 👀",
+      "caption": "Down 28 at half. Won by 6. 👀\n\nThe Bucks outscore the Lakers 75-41 after the break.\nPierce Abara: 30 of his 38 in the second half. Final: 129-123.\n\nAt what point did you turn it back on? Be honest 👇",
+      "overlay": {
+        "headline": "DOWN 28. WON.",
+        "stat_line": "75-41 2ND HALF • 129-123"
+      }
+    },
+    {
+      "id": 32,
+      "scenario": "Comeback",
+      "hook_formula": "POV",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "POV: you left at halftime up 28 🚗",
+      "caption": "POV: you left at halftime up 28 🚗\n\nYou missed the Bucks scoring 75 in the second half.\nYou also missed the Lakers losing 129-123.\n\nTag the friend who 'beat the traffic' 😭",
+      "overlay": {
+        "headline": "POV: YOU LEFT AT HALF",
+        "stat_line": "UP 28 → LOST 129-123"
+      }
+    },
+    {
+      "id": 33,
+      "scenario": "Comeback",
+      "hook_formula": "We're so back",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Down 20 with 7 minutes left. IT'S NEVER OVER 🔥",
+      "caption": "Down 20 with 7 minutes left. IT'S NEVER OVER 🔥\n\nThe Grizzlies close on a 29-6 run.\nRowan Tate: 15 points in the final 7 minutes. Grizzlies 112, Suns 109.\n\nGrizzlies fans, when did you start believing? 👇",
+      "overlay": {
+        "headline": "IT'S NEVER OVER",
+        "stat_line": "29-6 RUN • 112-109"
+      }
+    },
+    {
+      "id": 34,
+      "scenario": "Comeback",
+      "hook_formula": "Read that again",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "Down 25. First lead at 0:31. Read that again.",
+      "caption": "Down 25. First lead at 0:31. Read that again.\n\nThe Hawks didn't lead all night until 31 seconds were left.\nSilas Grier hit the go-ahead three. Hawks 108, Nets 105.\n\nSave it for the 'never turn it off' folder 📌",
+      "overlay": {
+        "headline": "FIRST LEAD AT 0:31",
+        "stat_line": "DOWN 25 • 108-105"
+      }
+    },
+    {
+      "id": 35,
+      "scenario": "Comeback",
+      "hook_formula": "Hype",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Trey Lockett refused to lose this one 😤",
+      "caption": "Trey Lockett refused to lose this one 😤\n\nDown 22 in the third, Lockett scores 21 of his 40 in the fourth.\nPelicans 119, Kings 114.\n\nPelicans fans, send this to the friend who switched channels 📲",
+      "overlay": {
+        "headline": "REFUSED TO LOSE",
+        "stat_line": "40 PTS • 21 IN THE 4TH"
+      }
+    },
+    {
+      "id": 36,
+      "scenario": "Losing streak snapped",
+      "hook_formula": "We're so back",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Losing streak: over. Vibes: immaculate. ✨",
+      "caption": "Losing streak: over. Vibes: immaculate. ✨\n\nThe Jazz end a 12-game skid, beating the Pelicans 113-102.\nUlysses Banks: 25 points, 7 rebounds.\n\nJazz fans, how are we celebrating? 👇",
+      "overlay": {
+        "headline": "VIBES: IMMACULATE",
+        "stat_line": "STREAK OVER • 113-102"
+      }
+    },
+    {
+      "id": 37,
+      "scenario": "Losing streak snapped",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "Oh, so the Pistons CAN win 😌",
+      "caption": "Oh, so the Pistons CAN win 😌\n\nAfter 10 straight losses, a 118-104 win over the Hornets.\nVictor Halloran with 27.\n\nPistons fans, how long were you holding your breath? 👇",
+      "overlay": {
+        "headline": "THEY CAN WIN",
+        "stat_line": "10-GAME SKID OVER • 118-104"
+      }
+    },
+    {
+      "id": 38,
+      "scenario": "Losing streak snapped",
+      "hook_formula": "Direct address",
+      "target_segment": "winning_fanbase",
+      "goal": "comment_intent",
+      "hook": "Blazers fans, you can come out now 🫣",
+      "caption": "Blazers fans, you can come out now 🫣\n\nEight losses in a row: done.\nBlazers 109, Rockets 101. Wes Kimura: 22 and 9.\n\nTell us how you survived the last 8 games 👇",
+      "overlay": {
+        "headline": "YOU CAN COME OUT NOW",
+        "stat_line": "STREAK OVER • 109-101"
+      }
+    },
+    {
+      "id": 39,
+      "scenario": "Losing streak snapped",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "23 days without a win. Until tonight. 📈",
+      "caption": "23 days without a win. Until tonight. 📈\n\nThe Wizards' first win since November 19.\nWizards 116, Raptors 110. Xavier Duvall: 31 points.\n\nSave this, Wizards fans. Proof it happened 📌",
+      "overlay": {
+        "headline": "23 DAYS LATER",
+        "stat_line": "FIRST WIN SINCE NOV 19"
+      }
+    },
+    {
+      "id": 40,
+      "scenario": "Losing streak snapped",
+      "hook_formula": "POV",
+      "target_segment": "casual_fans",
+      "goal": "comment_intent",
+      "hook": "POV: first win in a month. Now what? 🧍",
+      "caption": "POV: first win in a month. Now what? 🧍\n\nThe Hornets snap a 9-game skid, beating the Bulls 105-98.\nYannick Fofana: 24 points, 12 rebounds.\n\nHornets fans, show us your celebration 👇",
+      "overlay": {
+        "headline": "NOW WHAT?",
+        "stat_line": "STREAK OVER • 105-98"
+      }
+    },
+    {
+      "id": 41,
+      "scenario": "Winning streak extended",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "12 straight. The Thunder don't lose anymore.",
+      "caption": "12 straight. The Thunder don't lose anymore.\n\nThunder 121, Clippers 108. The longest win streak in franchise history.\nZeke Marchetti: 28 and 7.\n\nSave this for when someone calls it a fluke 📌",
+      "overlay": {
+        "headline": "12 STRAIGHT",
+        "stat_line": "FRANCHISE-RECORD STREAK • 121-108"
+      }
+    },
+    {
+      "id": 42,
+      "scenario": "Winning streak extended",
+      "hook_formula": "Direct address",
+      "target_segment": "rival_fanbases",
+      "goal": "comment_intent",
+      "hook": "Rest of the East, are you taking notes? 📝",
+      "caption": "Rest of the East, are you taking notes? 📝\n\nThe Cavaliers win their 10th in a row, 114-99 over the Heat.\nMason Treadwell: 26 points.\n\nWho ends this streak? Make your pick 👇",
+      "overlay": {
+        "headline": "TAKING NOTES?",
+        "stat_line": "10 IN A ROW • 114-99"
+      }
+    },
+    {
+      "id": 43,
+      "scenario": "Winning streak extended",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "The Celtics have won a few games lately 🤷",
+      "caption": "The Celtics have won a few games lately 🤷\n\nNine, to be exact.\nCeltics 117, Bucks 106. Quentin Ashby: 33.\n\nWhat would it take to stop them? Wrong answers only 👇",
+      "overlay": {
+        "headline": "WON A FEW LATELY",
+        "stat_line": "9 STRAIGHT • 117-106"
+      }
+    },
+    {
+      "id": 44,
+      "scenario": "Winning streak extended",
+      "hook_formula": "Hype",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Eight straight and Adrian Kell is cooking 🧑‍🍳",
+      "caption": "Eight straight and Adrian Kell is cooking 🧑‍🍳\n\nKell drops 35 as the Rockets beat the Kings 124-115.\nTheir longest win streak in 5 years.\n\nRockets fans, send this to the group chat 📲",
+      "overlay": {
+        "headline": "KELL IS COOKING",
+        "stat_line": "8 STRAIGHT • KELL 35"
+      }
+    },
+    {
+      "id": 45,
+      "scenario": "Winning streak extended",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "Nobody has beaten the Knicks since Thanksgiving 👀",
+      "caption": "Nobody has beaten the Knicks since Thanksgiving 👀\n\nThat's 7 straight after tonight's 110-101 win over the 76ers.\nTheo Ballard: 27 points, 6 assists.\n\nWho's ending it? Drop your pick 👇",
+      "overlay": {
+        "headline": "UNBEATEN SINCE THANKSGIVING",
+        "stat_line": "7 STRAIGHT • 110-101"
+      }
+    },
+    {
+      "id": 46,
+      "scenario": "Rookie breakout",
+      "hook_formula": "Who is he?",
+      "target_segment": "casual_fans",
+      "goal": "share_intent",
+      "hook": "Rookie. Second-round pick. 33 points. Who is he? 🤨",
+      "caption": "Rookie. Second-round pick. 33 points. Who is he? 🤨\n\nAmari Quinlan, the 47th pick, drops 33 on the Warriors.\nPelicans 115, Warriors 107.\n\nTag someone who's never heard of him 👇",
+      "overlay": {
+        "headline": "WHO IS HE?",
+        "stat_line": "47TH PICK • 33 PTS"
+      }
+    },
+    {
+      "id": 47,
+      "scenario": "Rookie breakout",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "19 years old. 30 points. 10 rebounds. 📈",
+      "caption": "19 years old. 30 points. 10 rebounds. 📈\n\nBo Lindgren becomes the youngest Magic player with a 30-10 game.\nMagic 112, Hawks 104.\n\nFantasy managers: is he still on waivers? Go check 👀",
+      "overlay": {
+        "headline": "19 AND DOING THIS",
+        "stat_line": "30 PTS • 10 REB • AGE 19"
+      }
+    },
+    {
+      "id": 48,
+      "scenario": "Rookie breakout",
+      "hook_formula": "Bold claim",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Raptors fans, your franchise just found its guy.",
+      "caption": "Raptors fans, your franchise just found its guy.\n\nRookie Marcel Okonjo: 28 points, 9 rebounds, 4 blocks.\nRaptors 103, Heat 97.\n\nRaptors fans, what's his nickname? Best one wins 👇",
+      "overlay": {
+        "headline": "FOUND THEIR GUY",
+        "stat_line": "28 PTS • 9 REB • 4 BLK"
+      }
+    },
+    {
+      "id": 49,
+      "scenario": "Rookie breakout",
+      "hook_formula": "POV",
+      "target_segment": "stats_fantasy",
+      "goal": "comment_intent",
+      "hook": "POV: you picked him up off waivers yesterday 😎",
+      "caption": "POV: you picked him up off waivers yesterday 😎\n\nRookie Tavi Moreau: 31 points on 12-of-15 shooting.\nHornets 120, Wizards 111.\n\nFantasy managers, drop your best waiver-wire win 👇",
+      "overlay": {
+        "headline": "WAIVER WIRE HERO",
+        "stat_line": "31 PTS • 12-15 FG"
+      }
+    },
+    {
+      "id": 50,
+      "scenario": "Rookie breakout",
+      "hook_formula": "Read that again",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "First career start. 26 points. Read that again.",
+      "caption": "First career start. 26 points. Read that again.\n\nRookie Ezra Kincaid gets his first start and scores 26.\nSuns 109, Spurs 102.\n\nSave this. Day one of the story 📌",
+      "overlay": {
+        "headline": "FIRST START. 26.",
+        "stat_line": "26 PTS • 1ST CAREER START"
+      }
+    },
+    {
+      "id": 51,
+      "scenario": "Revenge game",
+      "hook_formula": "Hype",
+      "target_segment": "both_fanbases",
+      "goal": "comment_intent",
+      "hook": "He circled this date. It showed. 🥶",
+      "caption": "He circled this date. It showed. 🥶\n\nBack in Chicago for the first time since the trade, Marco Delaney scores 38.\nHawks 117, Bulls 108.\n\nBulls fans, any regrets? Be honest 👇",
+      "overlay": {
+        "headline": "HE CIRCLED THIS DATE",
+        "stat_line": "38 PTS • VS. OLD TEAM"
+      }
+    },
+    {
+      "id": 52,
+      "scenario": "Revenge game",
+      "hook_formula": "POV",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "POV: you're the GM who traded him 😬",
+      "caption": "POV: you're the GM who traded him 😬\n\nRico Valdez, traded by the Kings last summer, drops 34 on them.\nPistons 112, Kings 104.\n\nKings fans, rate that trade now, 1 to 10 👇",
+      "overlay": {
+        "headline": "RATE THAT TRADE",
+        "stat_line": "VALDEZ 34 • VS. OLD TEAM"
+      }
+    },
+    {
+      "id": 53,
+      "scenario": "Revenge game",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "Someone seemed motivated tonight 🙂",
+      "caption": "Someone seemed motivated tonight 🙂\n\nFormer Sun Elias Moreno: 31 points and the dagger three in Phoenix.\nThunder 113, Suns 108.\n\nSuns fans, does this one sting? 👇",
+      "overlay": {
+        "headline": "SEEMED MOTIVATED",
+        "stat_line": "31 PTS • IN HIS OLD BUILDING"
+      }
+    },
+    {
+      "id": 54,
+      "scenario": "Revenge game",
+      "hook_formula": "Direct address",
+      "target_segment": "rival_fanbases",
+      "goal": "comment_intent",
+      "hook": "Lakers fans, remember when you traded him? 🫡",
+      "caption": "Lakers fans, remember when you traded him? 🫡\n\nGrant Haddix drops 29 and 12 in his first game back in LA.\nWizards 106, Lakers 101.\n\nWizards fans, send this to your Lakers friends 📲",
+      "overlay": {
+        "headline": "REMEMBER THE TRADE?",
+        "stat_line": "29 PTS • 12 REB • IN LA"
+      }
+    },
+    {
+      "id": 55,
+      "scenario": "Revenge game",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "41 points against the team that waived him. 📈",
+      "caption": "41 points against the team that waived him. 📈\n\nUndrafted and waived by the Celtics in 2025, Kai Brennan goes for 41 on 14-of-20.\nBlazers 122, Celtics 115.\n\nSave this for every 'undrafted' debate 📌",
+      "overlay": {
+        "headline": "WAIVED → 41",
+        "stat_line": "41 PTS • 14-20 FG"
+      }
+    },
+    {
+      "id": 56,
+      "scenario": "Defensive night",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "8 blocks. 5 steals. Brooklyn had no chance.",
+      "caption": "8 blocks. 5 steals. Brooklyn had no chance.\n\nObi Marchand: 8 blocks, 5 steals, 14 rebounds.\nRaptors 99, Nets 88.\n\nSave this for the Defensive Player of the Year debate 📌",
+      "overlay": {
+        "headline": "BROOKLYN HAD NO CHANCE",
+        "stat_line": "8 BLK • 5 STL • 14 REB"
+      }
+    },
+    {
+      "id": 57,
+      "scenario": "Defensive night",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "The Warriors scored 11 points in the fourth quarter 👀",
+      "caption": "The Warriors scored 11 points in the fourth quarter 👀\n\nThe Grizzlies held them to 4-of-22 shooting in the fourth.\nGrizzlies 98, Warriors 87.\n\nHow do you even score 11 in a quarter? 👇",
+      "overlay": {
+        "headline": "11 POINTS IN THE 4TH",
+        "stat_line": "4-22 FG • 98-87"
+      }
+    },
+    {
+      "id": 58,
+      "scenario": "Defensive night",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "The rim was closed tonight 🚫",
+      "caption": "The rim was closed tonight 🚫\n\nAnton Riis blocks 9 shots in the Heat's 104-95 win over the Magic.\n\nDrop a 🚫 for each block. We'll count 👇",
+      "overlay": {
+        "headline": "RIM CLOSED",
+        "stat_line": "9 BLOCKS • 104-95"
+      }
+    },
+    {
+      "id": 59,
+      "scenario": "Defensive night",
+      "hook_formula": "Direct address",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "Suns fans, was anyone open tonight? 🔍",
+      "caption": "Suns fans, was anyone open tonight? 🔍\n\nThe Celtics held the Suns to 34% shooting.\nCeltics 101, Suns 84. Quentin Ashby with 4 steals.\n\nSuns fans, find the open man in the comments 👇",
+      "overlay": {
+        "headline": "WAS ANYONE OPEN?",
+        "stat_line": "34% FG • 101-84"
+      }
+    },
+    {
+      "id": 60,
+      "scenario": "Defensive night",
+      "hook_formula": "Nobody: / Player:",
+      "target_segment": "meme_culture",
+      "goal": "share_intent",
+      "hook": "Nobody: … Darius Penn on defense tonight: 🔒",
+      "caption": "Nobody: … Darius Penn on defense tonight: 🔒\n\n6 steals and 3 blocks in a 110-97 Pacers win over the Bucks.\nThe Bucks shot 39% as a team.\n\nDrop a 🔒 if he's your All-Defense pick",
+      "overlay": {
+        "headline": "LOCKED IN",
+        "stat_line": "6 STL • 3 BLK • 110-97"
+      }
+    },
+    {
+      "id": 61,
+      "scenario": "Career milestone",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "20,000 career points. Only the 50th player ever. 📈",
+      "caption": "20,000 career points. Only the 50th player ever. 📈\n\nDesmond Clay gets there with a fadeaway in the third.\nNuggets 118, Rockets 109.\n\nSave this, Nuggets fans. History night 📌",
+      "overlay": {
+        "headline": "20,000",
+        "stat_line": "20,000 PTS • 50TH EVER"
+      }
+    },
+    {
+      "id": 62,
+      "scenario": "Career milestone",
+      "hook_formula": "Hype",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "1,000 career threes. Still shooting like it's free. 💧",
+      "caption": "1,000 career threes. Still shooting like it's free. 💧\n\nElijah Brannigan joins the club with a 30-footer.\nNets 113, Hornets 104.\n\nNets fans, send this to the group chat 📲",
+      "overlay": {
+        "headline": "1,000 THREES",
+        "stat_line": "1,000 CAREER 3PM"
+      }
+    },
+    {
+      "id": 63,
+      "scenario": "Career milestone",
+      "hook_formula": "Bold claim",
+      "target_segment": "casual_fans",
+      "goal": "comment_intent",
+      "hook": "Isaiah Marlowe now has 10,000 assists. Few ever will.",
+      "caption": "Isaiah Marlowe now has 10,000 assists. Few ever will.\n\nHe's the 9th player in league history to get there.\nLakers 115, Jazz 106.\n\nWho's the best passer you've ever watched? 👇",
+      "overlay": {
+        "headline": "10,000 ASSISTS",
+        "stat_line": "10,000 AST • 9TH EVER"
+      }
+    },
+    {
+      "id": 64,
+      "scenario": "Career milestone",
+      "hook_formula": "POV",
+      "target_segment": "winning_fanbase",
+      "goal": "comment_intent",
+      "hook": "POV: your favorite player is officially a legend 🐐",
+      "caption": "POV: your favorite player is officially a legend 🐐\n\nTheo Ballard passes 25,000 career points in a 121-110 Knicks win.\nHe's the 24th player ever to do it.\n\nKnicks fans, what's your favorite Ballard moment? 👇",
+      "overlay": {
+        "headline": "OFFICIALLY A LEGEND",
+        "stat_line": "25,000 PTS • 24TH EVER"
+      }
+    },
+    {
+      "id": 65,
+      "scenario": "Career milestone",
+      "hook_formula": "Read that again",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "1,000 games. One team. Read that again.",
+      "caption": "1,000 games. One team. Read that again.\n\nVictor Halloran plays game 1,000, every one of them as a Piston.\nPistons 104, Magic 100.\n\nPistons fans, save this one 📌",
+      "overlay": {
+        "headline": "1,000 GAMES. ONE TEAM.",
+        "stat_line": "1,000 GAMES • ONE TEAM"
+      }
+    },
+    {
+      "id": 66,
+      "scenario": "Record",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "14 threes. A new franchise record. 🎯",
+      "caption": "14 threes. A new franchise record. 🎯\n\nFelix Arceneaux goes 14-of-19 from deep.\nMavericks 131, Spurs 117.\n\nSave it, Mavs fans. Record books updated 📌",
+      "overlay": {
+        "headline": "14 THREES",
+        "stat_line": "14-19 3PT • FRANCHISE RECORD"
+      }
+    },
+    {
+      "id": 67,
+      "scenario": "Record",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "Nobody in Bulls history had ever done this.",
+      "caption": "Nobody in Bulls history had ever done this.\n\nAaron Pike scores 25 in a single quarter, a new franchise record.\nBulls 119, Hornets 111.\n\nGuess his total before you check the box score 👇",
+      "overlay": {
+        "headline": "NEVER DONE BEFORE",
+        "stat_line": "25 PTS IN ONE QUARTER"
+      }
+    },
+    {
+      "id": 68,
+      "scenario": "Record",
+      "hook_formula": "Bold claim",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "The Warriors' bench just made history.",
+      "caption": "The Warriors' bench just made history.\n\n82 bench points, a new NBA record.\nWarriors 144, Kings 127.\n\nWarriors fans, who was your bench MVP? 👇",
+      "overlay": {
+        "headline": "BENCH MADE HISTORY",
+        "stat_line": "82 BENCH PTS • NBA RECORD"
+      }
+    },
+    {
+      "id": 69,
+      "scenario": "Record",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "Kinda broke the assist record tonight 😅",
+      "caption": "Kinda broke the assist record tonight 😅\n\nDante Pryce dishes 25 assists, a Warriors franchise record.\nWarriors 126, Wizards 112.\n\nWho got the most of those 25? Guess 👇",
+      "overlay": {
+        "headline": "KINDA BROKE A RECORD",
+        "stat_line": "25 AST • FRANCHISE RECORD"
+      }
+    },
+    {
+      "id": 70,
+      "scenario": "Record",
+      "hook_formula": "Read that again",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "20 assists. 0 turnovers. Read that again.",
+      "caption": "20 assists. 0 turnovers. Read that again.\n\nIvan Petrakis sets a Hornets record for assists without a turnover.\nHornets 115, Pacers 103.\n\nStats fans, save this one 📌",
+      "overlay": {
+        "headline": "20 AST, 0 TOV",
+        "stat_line": "20 AST • 0 TOV • RECORD"
+      }
+    },
+    {
+      "id": 71,
+      "scenario": "Rivalry",
+      "hook_formula": "Direct address",
+      "target_segment": "both_fanbases",
+      "goal": "comment_intent",
+      "hook": "Lakers fans vs Celtics fans. Comments. Go. 🥊",
+      "caption": "Lakers fans vs Celtics fans. Comments. Go. 🥊\n\nCeltics 112, Lakers 108 in the first meeting of the season.\nQuentin Ashby: 36 points.\n\nWinner of the comments gets bragging rights till February 🏆",
+      "overlay": {
+        "headline": "COMMENTS. GO.",
+        "stat_line": "CELTICS 112-108 • ASHBY 36"
+      }
+    },
+    {
+      "id": 72,
+      "scenario": "Rivalry",
+      "hook_formula": "Hype",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Bragging rights stay in New York 🗽",
+      "caption": "Bragging rights stay in New York 🗽\n\nKnicks 109, Nets 102.\nNoah Esposito: 28 points, 10 rebounds.\n\nKnicks fans, send this to every Nets fan you know 📲",
+      "overlay": {
+        "headline": "STAYS IN NEW YORK",
+        "stat_line": "KNICKS 109-102"
+      }
+    },
+    {
+      "id": 73,
+      "scenario": "Rivalry",
+      "hook_formula": "POV",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "POV: facing your Pistons-fan coworker tomorrow 😶",
+      "caption": "POV: facing your Pistons-fan coworker tomorrow 😶\n\nPistons 111, Bulls 98.\nHugo Mbeki: 30 points.\n\nBulls fans, what's your excuse going to be? 👇",
+      "overlay": {
+        "headline": "SEE YOU AT WORK",
+        "stat_line": "PISTONS 111-98"
+      }
+    },
+    {
+      "id": 74,
+      "scenario": "Rivalry",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "Three technicals. Two ejections. One very loud arena. 🔥",
+      "caption": "Three technicals. Two ejections. One very loud arena. 🔥\n\nSuns 118, Clippers 113 in a game that got heated early.\nAndre Voss scored 14 in the fourth.\n\nWas that the best game of the week? Vote below 👇",
+      "overlay": {
+        "headline": "ONE LOUD ARENA",
+        "stat_line": "3 TECHS • 2 EJECTIONS • 118-113"
+      }
+    },
+    {
+      "id": 75,
+      "scenario": "Rivalry",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "Warriors vs Cavs: 7 lead changes in the 4th.",
+      "caption": "Warriors vs Cavs: 7 lead changes in the 4th.\n\nWarriors 120, Cavaliers 118.\nDante Pryce with the go-ahead layup at 0:09.\n\nSave this for the rivalry highlight reel 📌",
+      "overlay": {
+        "headline": "7 LEAD CHANGES",
+        "stat_line": "120-118 • 7 LEAD CHANGES IN Q4"
+      }
+    },
+    {
+      "id": 76,
+      "scenario": "Losing side / heartbreak",
+      "hook_formula": "Direct address",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "Pelicans fans, we see you. Sit with us 🫂",
+      "caption": "Pelicans fans, we see you. Sit with us 🫂\n\nTied at 107, Idris Calloway's half-court heave goes in at the horn.\nGrizzlies 110, Pelicans 107.\n\nPelicans fans, the therapy session is open in the comments 🛋️",
+      "overlay": {
+        "headline": "WE SEE YOU",
+        "stat_line": "HALF-COURT • 110-107"
+      }
+    },
+    {
+      "id": 77,
+      "scenario": "Losing side / heartbreak",
+      "hook_formula": "Understatement",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "Clippers fans had a slightly rough ending 😬",
+      "caption": "Clippers fans had a slightly rough ending 😬\n\nUp 1 with 1.1 left. Felix Arceneaux had other plans.\nMavericks 105, Clippers 103.\n\nClippers fans, describe the ending in one emoji 👇",
+      "overlay": {
+        "headline": "SLIGHTLY ROUGH ENDING",
+        "stat_line": "1.1 LEFT • 105-103"
+      }
+    },
+    {
+      "id": 78,
+      "scenario": "Losing side / heartbreak",
+      "hook_formula": "It's so over",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "Up 28. Lost by 6. It's so over 💀",
+      "caption": "Up 28. Lost by 6. It's so over 💀\n\nLakers fans, we don't have words either.\nBucks 129, Lakers 123.\n\nWhere were you when the lead disappeared? 👇",
+      "overlay": {
+        "headline": "IT'S SO OVER",
+        "stat_line": "UP 28 → LOST 129-123"
+      }
+    },
+    {
+      "id": 79,
+      "scenario": "Losing side / heartbreak",
+      "hook_formula": "POV",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "POV: loss number 7 and you're still watching 🧍",
+      "caption": "POV: loss number 7 and you're still watching 🧍\n\nThe Raptors drop their 7th straight, 116-104 to the Celtics.\nObi Marchand still put up 22 and 12.\n\nRaptors fans, this is a safe space. Vent below 👇",
+      "overlay": {
+        "headline": "STILL WATCHING",
+        "stat_line": "7TH STRAIGHT L • 116-104"
+      }
+    },
+    {
+      "id": 80,
+      "scenario": "Losing side / heartbreak",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "losing_fanbase",
+      "goal": "comment_intent",
+      "hook": "The Kings led by 9 with 90 seconds left.",
+      "caption": "The Kings led by 9 with 90 seconds left.\n\nThen the Pacers went on an 11-0 run.\nPacers 117, Kings 115.\n\nKings fans, we're sending hugs. How are you holding up? 👇",
+      "overlay": {
+        "headline": "90 SECONDS",
+        "stat_line": "11-0 RUN • 117-115"
+      }
+    },
+    {
+      "id": 81,
+      "scenario": "Bench hero",
+      "hook_formula": "Who is he?",
+      "target_segment": "casual_fans",
+      "goal": "share_intent",
+      "hook": "Off the bench. 30 points. Who is Wyatt Corbin? 🤨",
+      "caption": "Off the bench. 30 points. Who is Wyatt Corbin? 🤨\n\nCorbin had 30 points in his last 5 games combined. Tonight: 30 in 24 minutes.\nTimberwolves 114, Bucks 106.\n\nTag a friend who's never heard of him 👇",
+      "overlay": {
+        "headline": "WHO IS HE?",
+        "stat_line": "30 PTS • 24 MIN • OFF THE BENCH"
+      }
+    },
+    {
+      "id": 82,
+      "scenario": "Bench hero",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "27 points in 19 minutes off the bench. 📈",
+      "caption": "27 points in 19 minutes off the bench. 📈\n\nRavi Coleman shoots 10-of-13 for the Heat.\nHeat 115, 76ers 105.\n\nFantasy managers, waiver wire. Now. 🏃",
+      "overlay": {
+        "headline": "27 IN 19 MINUTES",
+        "stat_line": "27 PTS • 10-13 FG • 19 MIN"
+      }
+    },
+    {
+      "id": 83,
+      "scenario": "Bench hero",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "The backup point guard was alright, I guess 🙂",
+      "caption": "The backup point guard was alright, I guess 🙂\n\nLance Ibarra: 24 points, 9 assists, 0 turnovers off the bench.\nCeltics 120, Hawks 109.\n\nIs he starting next game? Vote 👇",
+      "overlay": {
+        "headline": "ALRIGHT, I GUESS",
+        "stat_line": "24 PTS • 9 AST • 0 TOV"
+      }
+    },
+    {
+      "id": 84,
+      "scenario": "Bench hero",
+      "hook_formula": "Hype",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "From the end of the bench to the closer 😤",
+      "caption": "From the end of the bench to the closer 😤\n\nTwo-way player Tyson Ruelle scores 12 straight in the fourth.\nKings 110, Hornets 104.\n\nKings fans, how loud is he getting cheered next game? 📢",
+      "overlay": {
+        "headline": "FROM BENCH TO CLOSER",
+        "stat_line": "12 STRAIGHT IN THE 4TH"
+      }
+    },
+    {
+      "id": 85,
+      "scenario": "Bench hero",
+      "hook_formula": "Direct address",
+      "target_segment": "winning_fanbase",
+      "goal": "comment_intent",
+      "hook": "Thunder fans, say thank you to your bench 🙏",
+      "caption": "Thunder fans, say thank you to your bench 🙏\n\nThe Thunder bench outscored the Mavericks' bench 58-21.\nThunder 117, Mavericks 105. Callum Frey led the reserves with 19.\n\nThunder fans, who's your bench MVP? 👇",
+      "overlay": {
+        "headline": "THANK YOUR BENCH",
+        "stat_line": "BENCH 58-21 • 117-105"
+      }
+    },
+    {
+      "id": 86,
+      "scenario": "Standings jump",
+      "hook_formula": "We're so back",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "First in the West. We're so back. 📈",
+      "caption": "First in the West. We're so back. 📈\n\nThe Rockets beat the Thunder 115-109 to take the top spot.\nAdrian Kell: 34 points.\n\nRockets fans, screenshot the standings. Save it 📌",
+      "overlay": {
+        "headline": "FIRST IN THE WEST",
+        "stat_line": "NO. 1 IN THE WEST • 115-109"
+      }
+    },
+    {
+      "id": 87,
+      "scenario": "Standings jump",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "20-5 to start the season. Best in franchise history.",
+      "caption": "20-5 to start the season. Best in franchise history.\n\nThe Magic beat the Bulls 108-97 for win number 20.\nBo Lindgren: 25 points, 11 rebounds.\n\nSave this. Magic fans will want receipts 🧾",
+      "overlay": {
+        "headline": "20-5",
+        "stat_line": "BEST START IN FRANCHISE HISTORY"
+      }
+    },
+    {
+      "id": 88,
+      "scenario": "Standings jump",
+      "hook_formula": "Direct address",
+      "target_segment": "rival_fanbases",
+      "goal": "comment_intent",
+      "hook": "East, the Cavs are coming for the top spot 👀",
+      "caption": "East, the Cavs are coming for the top spot 👀\n\nCavaliers 122, Knicks 113. Now a half-game back of first.\nMason Treadwell: 31 points.\n\nWho finishes first in the East? Make your pick 👇",
+      "overlay": {
+        "headline": "COMING FOR NO. 1",
+        "stat_line": "HALF-GAME BACK • 122-113"
+      }
+    },
+    {
+      "id": 89,
+      "scenario": "Standings jump",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "Above .500 for the first time since 2024 👀",
+      "caption": "Above .500 for the first time since 2024 👀\n\nThe Hornets beat the Pacers 117-112 to move to 13-12.\nIvan Petrakis: 26 points, 11 assists.\n\nHornets fans, how does it feel? Tell us 👇",
+      "overlay": {
+        "headline": "ABOVE .500",
+        "stat_line": "13-12 • 117-112"
+      }
+    },
+    {
+      "id": 90,
+      "scenario": "Standings jump",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "Small thing, but the Pistons are in playoff position 🤏",
+      "caption": "Small thing, but the Pistons are in playoff position 🤏\n\nPistons 109, Raptors 101. Sixth in the East after 25 games.\nHugo Mbeki: 27 points.\n\nPistons fans, too early to get excited? Discuss 👇",
+      "overlay": {
+        "headline": "SMALL THING",
+        "stat_line": "6TH IN THE EAST • 109-101"
+      }
+    },
+    {
+      "id": 91,
+      "scenario": "Bounce-back",
+      "hook_formula": "Read that again",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "2-for-19 on Tuesday. 38 points tonight. Read that again.",
+      "caption": "2-for-19 on Tuesday. 38 points tonight. Read that again.\n\nFour nights after his worst game of the season, Silas Grier goes 14-of-21.\nHawks 119, Nets 110.\n\nSave this for the next time someone says he's washed 📌",
+      "overlay": {
+        "headline": "38 AFTER 2-FOR-19",
+        "stat_line": "38 PTS • 14-21 FG"
+      }
+    },
+    {
+      "id": 92,
+      "scenario": "Bounce-back",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "Looks like Kaden Rourke found his jumper 🔍",
+      "caption": "Looks like Kaden Rourke found his jumper 🔍\n\nAfter shooting 21% from three over his last 8 games, Rourke hits 7 tonight.\nJazz 114, Rockets 108.\n\nWhere was it hiding? Wrong answers only 👇",
+      "overlay": {
+        "headline": "FOUND HIS JUMPER",
+        "stat_line": "7 THREES • 114-108"
+      }
+    },
+    {
+      "id": 93,
+      "scenario": "Bounce-back",
+      "hook_formula": "We're so back",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Rowan Tate is BACK 🔥",
+      "caption": "Rowan Tate is BACK 🔥\n\nAfter missing 14 games, Tate returns with 28 in 26 minutes.\nGrizzlies 121, Spurs 110.\n\nGrizzlies fans, welcome him back in the comments 👋",
+      "overlay": {
+        "headline": "HE'S BACK",
+        "stat_line": "28 PTS IN 26 MIN • RETURN GAME"
+      }
+    },
+    {
+      "id": 94,
+      "scenario": "Bounce-back",
+      "hook_formula": "Direct address",
+      "target_segment": "winning_fanbase",
+      "goal": "comment_intent",
+      "hook": "Blazers fans, remember when you doubted Wes Kimura? 🤔",
+      "caption": "Blazers fans, remember when you doubted Wes Kimura? 🤔\n\nAfter a 5-game cold streak, Kimura drops 33 and 10.\nBlazers 113, Kings 106.\n\nBlazers fans, apology posts go in the comments 👇",
+      "overlay": {
+        "headline": "STILL DOUBTING?",
+        "stat_line": "33 PTS • 10 REB"
+      }
+    },
+    {
+      "id": 95,
+      "scenario": "Bounce-back",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "From 9 points a game to 35 tonight 📈",
+      "caption": "From 9 points a game to 35 tonight 📈\n\nOscar Vance had averaged 9 over his last 6 games.\nTonight: 35 on 13-of-18 in a 117-103 Heat win over the Bulls.\n\nFantasy managers, did you drop him? 👀",
+      "overlay": {
+        "headline": "9 PPG → 35",
+        "stat_line": "35 PTS • 13-18 FG"
+      }
+    },
+    {
+      "id": 96,
+      "scenario": "Duo / team effort",
+      "hook_formula": "Stat shock",
+      "target_segment": "stats_fantasy",
+      "goal": "save_intent",
+      "hook": "Two 40-point scorers. Same team. Same night. 🤯",
+      "caption": "Two 40-point scorers. Same team. Same night. 🤯\n\nElijah Brannigan 42, Jorge Abenza 40.\nNets 138, Pacers 129.\n\nSave this. It doesn't happen often 📌",
+      "overlay": {
+        "headline": "TWO 40-PIECES",
+        "stat_line": "BRANNIGAN 42 • ABENZA 40"
+      }
+    },
+    {
+      "id": 97,
+      "scenario": "Duo / team effort",
+      "hook_formula": "Hype",
+      "target_segment": "winning_fanbase",
+      "goal": "share_intent",
+      "hook": "Pick your favorite: Velez or Banks? Trick question 😏",
+      "caption": "Pick your favorite: Velez or Banks? Trick question 😏\n\nDario Velez 31, Ulysses Banks 30.\nJazz 124, Lakers 117.\n\nJazz fans, send this to the group chat 📲",
+      "overlay": {
+        "headline": "TRICK QUESTION",
+        "stat_line": "VELEZ 31 • BANKS 30"
+      }
+    },
+    {
+      "id": 98,
+      "scenario": "Duo / team effort",
+      "hook_formula": "Curiosity gap",
+      "target_segment": "casual_fans",
+      "goal": "stop_scroll",
+      "hook": "Every starter scored 20+. All five. 👀",
+      "caption": "Every starter scored 20+. All five. 👀\n\nThunder 141, Blazers 120.\nZeke Marchetti led the way with 29.\n\nWho's the best starting five in the league right now? 👇",
+      "overlay": {
+        "headline": "ALL FIVE SCORED 20+",
+        "stat_line": "5 STARTERS • 20+ EACH"
+      }
+    },
+    {
+      "id": 99,
+      "scenario": "Duo / team effort",
+      "hook_formula": "Understatement",
+      "target_segment": "meme_culture",
+      "goal": "comment_intent",
+      "hook": "Kind of a team effort, I guess 🤷",
+      "caption": "Kind of a team effort, I guess 🤷\n\nEight Celtics in double figures.\nCeltics 133, Wizards 99.\n\nName all eight without looking. Go 👇",
+      "overlay": {
+        "headline": "KIND OF A TEAM EFFORT",
+        "stat_line": "8 IN DOUBLE FIGURES • 133-99"
+      }
+    },
+    {
+      "id": 100,
+      "scenario": "Duo / team effort",
+      "hook_formula": "Nobody: / Player:",
+      "target_segment": "meme_culture",
+      "goal": "share_intent",
+      "hook": "Nobody: … the Spurs' passing tonight: 🪄",
+      "caption": "Nobody: … the Spurs' passing tonight: 🪄\n\n41 assists on 50 made shots.\nSpurs 130, Magic 112. Jonah Wilder with 14 of them.\n\nDrop a 🪄 for the ball movement",
+      "overlay": {
+        "headline": "NOBODY: / SPURS PASSING:",
+        "stat_line": "41 AST • 50 FGM"
+      }
+    }
+  ]
+}

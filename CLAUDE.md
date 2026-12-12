@@ -11,6 +11,8 @@ python3 -m venv .venv && . .venv/bin/activate && pip install -e ".[dev,live,gmai
 pytest                                   # SQLite; TEST_DATABASE_URL=postgresql+psycopg://... for Postgres
 python scripts/validate_examples.py      # examples match schemas/
 python scripts/generate_schema_sql.py --check   # supabase migration matches pipeline/db.py
+python scripts/build_voice_bank.py --check      # Voice prompt's caption bank matches agents/03-voice-caption-bank.json
+python scripts/voice_check.py                   # live: Agent 03 alone on the worked-example brief (needs ANTHROPIC_API_KEY)
 python -m pipeline.run demo --out var/demo      # offline end-to-end run
 python scripts/live_run.py --offline --game-id 2026-12-11_NYK@BOS --out var/offline-check
 ```
